@@ -73,10 +73,11 @@ export default function JoinView({
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-fuchsia-200">
             <Zap size={14} /> Quiz en vivo · Live quiz
           </span>
-          <h2 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
-            Aprende jugando<br />
-            <br />
-            <span className="bg-gradient-to-r from-amber-300 to-fuchsia-300 bg-clip-text text-transparent">Desafía tus conocimientos</span>
+          <h2 className="mt-5 text-4xl font-black leading-[1.1] tracking-tight sm:text-5xl">
+            Aprende jugando
+            <span className="mt-2 block bg-gradient-to-r from-amber-300 to-fuchsia-300 bg-clip-text text-transparent">
+              Desafía tus conocimientos
+            </span>
           </h2>
           <p className="mt-4 max-w-md text-[15px] text-indigo-100/90">
             Participa en cuestionarios interactivos, pon a prueba tus conocimientos y disfruta aprendiendo junto a otros.
