@@ -83,9 +83,9 @@ export function Lobby({
     />
   </div>
 
-  <p className="text-sm font-semibold text-indigo-200">
-    Escanea el código QR para unirte a la partida
-  </p>
+  <p className="mt-6 text-sm font-semibold text-indigo-200">
+  Escanea el QR o introduce el código para participar
+</p>
 </div>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <button onClick={() => copy("code")} className="glass flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold hover:bg-white/15">
