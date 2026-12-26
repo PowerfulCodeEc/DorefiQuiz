@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import clsx from "clsx";
 import { Check, Copy, Crown, Download, Flag, Link2, Play, SkipForward, Users, X, Zap } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -69,6 +70,23 @@ export function Lobby({
           <div className="glass pop-in mt-3 rounded-3xl px-8 py-5 sm:px-14">
             <span className="neon-text text-6xl font-black tracking-[0.18em] sm:text-8xl">{code}</span>
           </div>
+          {/* Código QR para unirse a la sala */}
+<div className="mt-6 flex flex-col items-center gap-3">
+  <div className="rounded-2xl bg-white p-4 shadow-xl shadow-violet-950/30">
+    <QRCodeSVG
+      value={shareUrl}
+      size={180}
+      level="H"
+      bgColor="#ffffff"
+      fgColor="#1b0f4a"
+      marginSize={0}
+    />
+  </div>
+
+  <p className="text-sm font-semibold text-indigo-200">
+    Escanea el código QR para unirte a la partida
+  </p>
+</div>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <button onClick={() => copy("code")} className="glass flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold hover:bg-white/15">
               {copied === "code" ? <Check size={16} className="text-emerald-300" /> : <Copy size={16} />} {copied === "code" ? "¡Copiado!" : "Copiar código"}
