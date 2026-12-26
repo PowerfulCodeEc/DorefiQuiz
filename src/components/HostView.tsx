@@ -1,0 +1,389 @@
+import { ref, runTransaction } from "firebase/database";
+import clsx from "clsx";
+import { CheckCircle2, Circle, Download, FileUp, Loader2, Plus, Rocket, Sparkles, Trash2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import type { Backend } from "../lib/firebase";
+import { music } from "../lib/music";
+import type { Meta, Session } from "../lib/room";
+import {
+  EXAMPLE_TXT,
+  TIMES,
+  blankQuestion,
+  downloadFile,
+  emptyDraft,
+  langStatus,
+  langsError,
+  LANG_NAMES,
+  parseLangs,
+  parseTxt,
+  shuffle,
+  toTxt,
+  validateDraft,
+  type QuizDraft,
+} from "../lib/quiz";
+import QuestionEditor from "./QuestionEditor";
+import { Btn, Card, Field, inputCls } from "./ui";
+
+function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[] }) {
+  return (
+    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
+      {options.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          onClick={() => onChange(o.v)}
+          aria-pressed={value === o.v}
+          className={clsx(
+            "rounded-xl border px-3 py-2.5 text-left transition",
+            value === o.v ? "border-violet-500 bg-violet-50 ring-4 ring-violet-500/10" : "border-slate-200 bg-white hover:border-slate-300"
+          )}
+        >
+          <span className={clsx("block text-sm font-bold", value === o.v ? "text-violet-700" : "text-slate-700")}>{o.label}</span>
+          {o.sub && <span className="block text-[11px] leading-tight text-slate-500">{o.sub}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function HostView({
+  backend,
+  draft,
+  setDraft,
+  onCreated,
+}: {
+  backend: Backend | null;
+  draft: QuizDraft;
+  setDraft: (d: QuizDraft | ((p: QuizDraft) => QuizDraft)) => void;
+  onCreated: (s: Session) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [mode, setMode] = useState<Meta["mode"]>("individual");
+  const [advance, setAdvance] = useState<Meta["advance"]>("manual");
+  const [scoring, setScoring] = useState<Meta["scoring"]>("speed");
+  const [creating, setCreating] = useState(false);
+  const [editLang, setEditLang] = useState("ES");
+
+  const codes = useMemo(() => parseLangs(draft.extraLangs), [draft.extraLangs]);
+  const activeLang = codes.includes(editLang) ? editLang : "ES";
+  const validation = useMemo(() => validateDraft(draft), [draft]);
+  const langErr = langsError(draft.extraLangs);
+
+  const flash = (text: string, error = false) => {
+    setNotice({ text, error });
+    window.setTimeout(() => setNotice((n) => (n?.text === text ? null : n)), 5000);
+  };
+
+  const patch = (p: Partial<QuizDraft>) => setDraft((d) => ({ ...d, ...p }));
+
+  function loadText(text: string) {
+    try {
+      const d = parseTxt(text);
+      setDraft(d);
+      setOpenIdx(0);
+      flash(`${d.questions.length} preguntas cargadas.`);
+    } catch (e) {
+      flash(e instanceof Error ? e.message : String(e), true);
+    }
+  }
+
+  async function onFile(f?: File) {
+    if (!f) return;
+    if (!f.name.toLowerCase().endsWith(".txt") || f.size > 1024 * 1024) return flash("Selecciona un archivo .txt de hasta 1 MB.", true);
+    loadText(await f.text());
+  }
+
+  function addQuestion() {
+    setDraft((d) => ({ ...d, questions: [...d.questions, blankQuestion(parseLangs(d.extraLangs), d.time)] }));
+    setOpenIdx(draft.questions.length);
+    setTimeout(() => document.getElementById("q-list-end")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+  }
+
+  async function create() {
+    music.unlock();
+    if (!backend) return flash("Sin conexión con el servidor todavía.", true);
+    if (!validation.ok || !validation.data) return;
+    setCreating(true);
+    try {
+      const quiz = { ...validation.data };
+      if (quiz.order === "ALEATORIO") quiz.questions = shuffle(quiz.questions);
+      for (let i = 0; i < 10; i++) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const meta: Meta = { phase: "lobby", index: -1, mode, advance, scoring, startedAt: 0 };
+        const res = await runTransaction(ref(backend.db, "rooms/" + code), (cur) => (cur === null ? { host: backend.uid, quiz, meta } : undefined), { applyLocally: false });
+        if (res.committed) {
+          onCreated({ code, host: true, name: "Organizador", lang: "es" });
+          return;
+        }
+      }
+      throw new Error("No se pudo generar un código de sala. Inténtalo de nuevo.");
+    } catch (e) {
+      flash(e instanceof Error ? e.message : String(e), true);
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  const completeCount = draft.questions.filter((q) => langStatus(q, "ES") === "complete").length;
+  const totalSeconds = draft.questions.reduce((s, q) => s + q.time + 8, 0);
+  const checks = [
+    { ok: !!draft.title.trim(), label: "Título del cuestionario" },
+    { ok: draft.questions.length > 0, label: "Al menos 1 pregunta" },
+    { ok: draft.questions.length > 0 && completeCount === draft.questions.length && !langErr, label: "Preguntas completas en ES" },
+    { ok: !!backend, label: "Conectado al servidor" },
+  ];
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="space-y-6">
+        {/* 1. Datos */}
+        <Card>
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 1</p>
+              <h2 className="text-xl font-extrabold tracking-tight">Prepara tu cuestionario</h2>
+              <p className="mt-0.5 text-sm text-slate-500">Importa un TXT TeamQuiz (1.0, 2.0 o 3.0) o créalo desde cero. Se guarda solo en este navegador.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <input ref={fileRef} type="file" accept=".txt,text/plain" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+              <Btn variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
+                <FileUp size={16} /> Importar TXT
+              </Btn>
+              <Btn variant="secondary" size="sm" onClick={() => loadText(EXAMPLE_TXT)}>
+                <Sparkles size={16} /> Cargar ejemplo
+              </Btn>
+              <Btn
+                variant="secondary"
+                size="sm"
+                disabled={!validation.ok}
+                onClick={() => {
+                  downloadFile(toTxt(draft), "teamquiz-cuestionario.txt", "text/plain;charset=utf-8");
+                  flash("TXT exportado.");
+                }}
+              >
+                <Download size={16} /> Exportar TXT
+              </Btn>
+            </div>
+          </div>
+
+          {notice && (
+            <div role="status" className={clsx("mb-4 rounded-xl px-4 py-3 text-sm font-medium", notice.error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700")}>
+              {notice.text}
+            </div>
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-6">
+            <Field label="Título" className="sm:col-span-4">
+              <input className={inputCls} maxLength={100} value={draft.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Ej. Capacitación de seguridad" />
+            </Field>
+            <Field label="Tiempo por defecto" className="sm:col-span-2">
+              <select className={inputCls} value={draft.time} onChange={(e) => patch({ time: Number(e.target.value) })}>
+                {TIMES.map((t) => (
+                  <option key={t} value={t}>
+                    {t} segundos
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Descripción (opcional)" className="sm:col-span-6">
+              <input className={inputCls} maxLength={300} value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="De qué trata este juego" />
+            </Field>
+            <Field label="Orden de preguntas" className="sm:col-span-2">
+              <select className={inputCls} value={draft.order} onChange={(e) => patch({ order: e.target.value as QuizDraft["order"] })}>
+                <option value="ORIGINAL">Original</option>
+                <option value="ALEATORIO">Aleatorio</option>
+              </select>
+            </Field>
+            <Field label="Idiomas extra (opcional)" hint="Español e inglés siempre están. Ej: NL, PT, FR" className="sm:col-span-4">
+              <input className={clsx(inputCls, langErr && "!border-rose-400")} value={draft.extraLangs} onChange={(e) => patch({ extraLangs: e.target.value })} placeholder="NL, PT, FR" />
+              {langErr && <span className="mt-1 block text-xs font-medium text-rose-600">{langErr}</span>}
+            </Field>
+          </div>
+        </Card>
+
+        {/* 2. Preguntas */}
+        <Card>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 2</p>
+              <h2 className="text-xl font-extrabold tracking-tight">
+                Preguntas <span className="ml-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-sm text-violet-700">{draft.questions.length}</span>
+              </h2>
+            </div>
+            <div className="flex gap-2">
+              {draft.questions.length > 0 && (
+                <Btn
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (confirm("¿Borrar todo el cuestionario?")) {
+                      setDraft(emptyDraft());
+                      setOpenIdx(null);
+                    }
+                  }}
+                >
+                  <Trash2 size={16} /> Limpiar
+                </Btn>
+              )}
+              <Btn size="sm" onClick={addQuestion}>
+                <Plus size={16} /> Añadir pregunta
+              </Btn>
+            </div>
+          </div>
+
+          {/* pestañas de idioma */}
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-slate-100 p-1.5">
+            <span className="px-2 text-xs font-semibold text-slate-500">Editando en:</span>
+            {codes.map((c) => {
+              const done = draft.questions.filter((q) => langStatus(q, c) === "complete").length;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setEditLang(c)}
+                  className={clsx("rounded-lg px-3 py-1.5 text-sm font-bold transition", activeLang === c ? "bg-white text-violet-700 shadow" : "text-slate-600 hover:bg-white/60")}
+                >
+                  {LANG_NAMES[c] || c}
+                  {draft.questions.length > 0 && (
+                    <span className={clsx("ml-1.5 text-xs font-semibold", done === draft.questions.length ? "text-emerald-600" : "text-slate-400")}>
+                      {done}/{draft.questions.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {draft.questions.length === 0 ? (
+            <div className="rounded-2xl border-2 border-dashed border-slate-200 px-6 py-12 text-center">
+              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-violet-100 text-2xl">📝</div>
+              <p className="font-bold text-slate-800">Aún no hay preguntas</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Añade tu primera pregunta, importa un archivo TXT o carga el ejemplo para ver cómo funciona.</p>
+              <div className="mt-5 flex justify-center gap-2">
+                <Btn onClick={addQuestion}>
+                  <Plus size={16} /> Añadir pregunta
+                </Btn>
+                <Btn variant="secondary" onClick={() => loadText(EXAMPLE_TXT)}>
+                  <Sparkles size={16} /> Cargar ejemplo
+                </Btn>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {draft.questions.map((q, i) => (
+                <QuestionEditor
+                  key={i}
+                  q={q}
+                  index={i}
+                  total={draft.questions.length}
+                  lang={activeLang}
+                  codes={codes}
+                  open={openIdx === i}
+                  onToggle={() => setOpenIdx(openIdx === i ? null : i)}
+                  onChange={(nq) => setDraft((d) => ({ ...d, questions: d.questions.map((x, j) => (j === i ? nq : x)) }))}
+                  onDelete={() => {
+                    if (!confirm(`¿Eliminar la pregunta ${i + 1}?`)) return;
+                    setDraft((d) => ({ ...d, questions: d.questions.filter((_, j) => j !== i) }));
+                    setOpenIdx(null);
+                  }}
+                  onDuplicate={() => {
+                    setDraft((d) => ({ ...d, questions: [...d.questions.slice(0, i + 1), JSON.parse(JSON.stringify(q)), ...d.questions.slice(i + 1)] }));
+                    setOpenIdx(i + 1);
+                  }}
+                  onMove={(dir) => {
+                    setDraft((d) => {
+                      const arr = [...d.questions];
+                      [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+                      return { ...d, questions: arr };
+                    });
+                    setOpenIdx(i + dir);
+                  }}
+                />
+              ))}
+              <div id="q-list-end" />
+              <button type="button" onClick={addQuestion} className="w-full rounded-2xl border-2 border-dashed border-slate-200 py-3.5 text-sm font-bold text-slate-500 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700">
+                + Añadir otra pregunta
+              </button>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* 3. Lanzar */}
+      <aside className="space-y-4 lg:sticky lg:top-5">
+        <Card className="!p-5">
+          <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 3</p>
+          <h2 className="text-xl font-extrabold tracking-tight">Ajustes y lanzamiento</h2>
+
+          <div className="mt-4 space-y-4">
+            <div>
+              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Modo de juego</span>
+              <Segmented
+                value={mode}
+                onChange={setMode}
+                options={[
+                  { v: "individual", label: "Individual", sub: "Cada quien ve todo en su móvil" },
+                  { v: "clasico", label: "Clásico", sub: "Preguntas en pantalla del host" },
+                ]}
+              />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Avance</span>
+              <Segmented
+                value={advance}
+                onChange={setAdvance}
+                options={[
+                  { v: "manual", label: "Manual", sub: "Tú pulsas siguiente" },
+                  { v: "auto", label: "Automático", sub: "Sigue a los 10 s" },
+                ]}
+              />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Puntuación</span>
+              <Segmented
+                value={scoring}
+                onChange={setScoring}
+                options={[
+                  { v: "speed", label: "Rapidez", sub: "500–1000 pts" },
+                  { v: "flat", label: "Aciertos", sub: "1000 pts fijos" },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-xl bg-slate-50 p-4">
+            <ul className="space-y-2">
+              {checks.map((c) => (
+                <li key={c.label} className={clsx("flex items-center gap-2 text-sm font-medium", c.ok ? "text-emerald-700" : "text-slate-500")}>
+                  {c.ok ? <CheckCircle2 size={17} /> : <Circle size={17} />} {c.label}
+                </li>
+              ))}
+            </ul>
+            {draft.questions.length > 0 && (
+              <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-500">
+                {draft.questions.length} preguntas · ~{Math.max(1, Math.round(totalSeconds / 60))} min · {codes.join(" / ")}
+              </p>
+            )}
+          </div>
+
+          {!validation.ok && draft.questions.length > 0 && (
+            <ul className="mt-3 max-h-32 space-y-1 overflow-auto rounded-xl bg-rose-50 p-3 text-xs font-medium text-rose-700">
+              {validation.errors.slice(0, 6).map((e) => (
+                <li key={e}>• {e}</li>
+              ))}
+              {validation.errors.length > 6 && <li>… y {validation.errors.length - 6} más</li>}
+            </ul>
+          )}
+
+          <Btn variant="success" size="lg" className="mt-5 w-full" disabled={!validation.ok || !backend || creating} onClick={create}>
+            {creating ? <Loader2 className="animate-spin" /> : <Rocket size={20} />}
+            Crear sala
+          </Btn>
+          <p className="mt-2 text-center text-xs text-slate-500">Al crearla recibirás un código de 6 dígitos para compartir.</p>
+        </Card>
+      </aside>
+    </div>
+  );
+}

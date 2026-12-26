@@ -1,0 +1,382 @@
+import { onValue, ref, remove, runTransaction, set, update } from "firebase/database";
+import clsx from "clsx";
+import { DoorOpen, Loader2, Users } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Backend } from "../lib/firebase";
+import { strings } from "../lib/i18n";
+import { music } from "../lib/music";
+import { LANG_NAMES, downloadFile, type Letter } from "../lib/quiz";
+import { getAnswers, points, sortedPlayers, type RoomData, type Session } from "../lib/room";
+import { Countdown, Finished, Lobby, QuestionStage } from "./RoomViews";
+import { Equalizer, Logo, MusicControl } from "./ui";
+
+const LEAD_MS = 3000; // cuenta regresiva previa a cada pregunta
+const AUTO_ADVANCE_MS = 10000;
+
+export default function Room({ backend, session, onLeave }: { backend: Backend; session: Session; onLeave: () => void }) {
+  const { db, uid } = backend;
+  const { code, host: isHost } = session;
+  const serverNow = useCallback(() => Date.now() + backend.getOffset(), [backend]);
+
+  const [room, setRoom] = useState<RoomData | null | undefined>(undefined);
+  const [error, setError] = useState("");
+  const [lang, setLang] = useState(session.lang === "both" ? "both" : session.lang);
+  const [now, setNow] = useState(serverNow);
+  const [intro, setIntro] = useState(true);
+  const [picked, setPicked] = useState<{ idx: number; choice: Letter } | null>(null);
+  const roomRef = useRef<RoomData | null | undefined>(undefined);
+  const scoredRef = useRef(-1);
+  const pendingRef = useRef(false);
+  const prevCounting = useRef(false);
+  const prevPlayers = useRef(0);
+
+  // ---- suscripción a la sala
+  useEffect(() => {
+    const r = ref(db, "rooms/" + code);
+    const off = onValue(
+      r,
+      (s) => {
+        const v = s.val() as RoomData | null;
+        roomRef.current = v;
+        setRoom(v);
+      },
+      (e) => setError(e.message)
+    );
+    return () => off();
+  }, [db, code]);
+
+  // ---- habilitar audio ante cualquier interacción (p. ej. al recargar la página)
+  useEffect(() => {
+    const unlock = () => music.unlock();
+    music.unlock();
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => setIntro(false), 2700);
+    return () => clearTimeout(id);
+  }, []);
+
+  const meta = room?.meta;
+  const phase = meta?.phase;
+  const idx = meta?.index ?? -1;
+  const quizQs = room?.quiz?.questions;
+  const q = quizQs && idx >= 0 ? quizQs[idx] : undefined;
+  const total = quizQs?.length ?? 0;
+  const ranked = useMemo(() => (room ? sortedPlayers(room) : []), [room]);
+  const answers = room && idx >= 0 ? getAnswers(room, idx) : {};
+  const answeredCount = Object.keys(answers).length;
+  const playerCount = ranked.length;
+
+  // ---- reloj
+  useEffect(() => {
+    if (phase !== "question") return;
+    setNow(serverNow());
+    const id = setInterval(() => setNow(serverNow()), 200);
+    return () => clearInterval(id);
+  }, [phase, idx, serverNow]);
+
+  const startedAt = meta?.startedAt ?? 0;
+  const counting = phase === "question" && now < startedAt;
+  const countNum = counting ? Math.ceil((startedAt - now) / 1000) : 0;
+  const remainingMs = q && phase === "question" && !counting ? Math.max(0, startedAt + q.time * 1000 - now) : 0;
+  const remaining = Math.ceil(remainingMs / 1000);
+  const hot = phase === "question" && !counting && remaining > 0 && remaining <= 5;
+
+  // ---- música por escena
+  useEffect(() => {
+    if (!phase) return;
+    if (phase === "lobby") music.setScene("lobby");
+    else if (phase === "question") music.setScene(counting ? "off" : "question");
+    else if (phase === "reveal") music.setScene("reveal");
+    else music.setScene("finished");
+  }, [phase, counting]);
+  useEffect(() => () => music.setScene("off"), []);
+
+  useEffect(() => {
+    music.setIntensity(phase === "question" && !counting ? (remaining <= 5 ? 1 : remaining <= 10 ? 0.6 : 0.2) : 0);
+  }, [phase, counting, remaining]);
+
+  // ---- efectos de sonido
+  useEffect(() => {
+    if (countNum > 0) music.sfx("beep");
+  }, [countNum]);
+  useEffect(() => {
+    if (prevCounting.current && !counting && phase === "question") music.sfx("go");
+    prevCounting.current = counting;
+  }, [counting, phase]);
+  useEffect(() => {
+    if (hot) music.sfx("tick");
+  }, [hot, remaining]);
+  useEffect(() => {
+    if (!phase) return;
+    if (phase === "reveal" && q) {
+      if (isHost) music.sfx("whoosh");
+      else {
+        const mine = answers[uid]?.choice;
+        if (mine) music.sfx(mine === q.correct ? "correct" : "wrong");
+      }
+    }
+    if (phase === "finished") music.sfx("fanfare");
+    if (phase === "question") setPicked(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, idx]);
+  useEffect(() => {
+    if (phase === "lobby" && playerCount > prevPlayers.current && prevPlayers.current >= 0) music.sfx("join");
+    prevPlayers.current = playerCount;
+  }, [playerCount, phase]);
+
+  // ---- acciones del organizador
+  const reveal = useCallback(async () => {
+    if (!isHost) return;
+    try {
+      await set(ref(db, `rooms/${code}/meta/phase`), "reveal");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [db, code, isHost]);
+
+  const advance = useCallback(async () => {
+    const r = roomRef.current;
+    if (!isHost || !r || r.meta.phase !== "reveal") return;
+    const next = r.meta.index + 1;
+    try {
+      if (next >= r.quiz.questions.length) await set(ref(db, `rooms/${code}/meta/phase`), "finished");
+      else await update(ref(db, `rooms/${code}/meta`), { phase: "question", index: next, startedAt: serverNow() + LEAD_MS });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [db, code, isHost, serverNow]);
+
+  const start = async () => {
+    music.unlock();
+    if (!isHost || room?.meta.phase !== "lobby") return;
+    try {
+      await update(ref(db, `rooms/${code}/meta`), { phase: "question", index: 0, startedAt: serverNow() + LEAD_MS });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  // revelar al terminar el tiempo (o cuando todos respondieron)
+  useEffect(() => {
+    if (!isHost || phase !== "question" || !q) return;
+    const allIn = playerCount > 0 && answeredCount >= playerCount;
+    const end = startedAt + q.time * 1000;
+    const delay = allIn ? Math.max(900, startedAt - serverNow() + 900) : end - serverNow();
+    const id = setTimeout(reveal, Math.max(0, delay));
+    return () => clearTimeout(id);
+  }, [isHost, phase, idx, startedAt, q, answeredCount, playerCount, reveal, serverNow]);
+
+  // puntuar y avanzar automáticamente
+  useEffect(() => {
+    if (!isHost || phase !== "reveal") return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (scoredRef.current !== idx) {
+      scoredRef.current = idx;
+      const index = idx;
+      timers.push(
+        setTimeout(async () => {
+          const r = roomRef.current;
+          const qq = r?.quiz.questions[index];
+          if (!r || !qq) return;
+          await Promise.all(
+            Object.entries(getAnswers(r, index)).map(async ([id, a]) => {
+              const pts = points(r.meta, qq, a);
+              if (!pts) return;
+              try {
+                await runTransaction(ref(db, `rooms/${code}/players/${id}/score`), (x) => (x || 0) + pts);
+              } catch (e) {
+                setError("Error de puntuación: " + (e instanceof Error ? e.message : String(e)));
+              }
+            })
+          );
+        }, 1200)
+      );
+    }
+    if (meta?.advance === "auto") timers.push(setTimeout(advance, AUTO_ADVANCE_MS));
+    return () => timers.forEach(clearTimeout);
+  }, [isHost, phase, idx, meta?.advance, advance, db, code]);
+
+  // ---- acciones del jugador
+  async function pick(k: Letter) {
+    if (isHost || pendingRef.current || !room || !q || room.meta.phase !== "question") return;
+    const t0 = serverNow();
+    if (answers[uid] || t0 < startedAt || t0 > startedAt + q.time * 1000 + 300) return;
+    pendingRef.current = true;
+    setPicked({ idx, choice: k });
+    music.sfx("answer");
+    try {
+      const elapsed = Math.max(0, Math.min(q.time * 1000, t0 - startedAt));
+      await set(ref(db, `rooms/${code}/answers/${idx}/${uid}`), { choice: k, elapsed });
+    } catch (e) {
+      setPicked(null);
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      pendingRef.current = false;
+    }
+  }
+
+  async function leave() {
+    if (!(isHost ? confirm("¿Salir de la sala? La partida seguirá disponible por si vuelves.") : confirm("¿Salir de la sala?"))) return;
+    if (!isHost && phase === "lobby") {
+      try {
+        await remove(ref(db, `rooms/${code}/players/${uid}`));
+      } catch {
+        /* ignorar */
+      }
+    }
+    onLeave();
+  }
+
+  function exportCsv() {
+    const quote = (v: string | number) => '"' + String(v).replace(/"/g, '""') + '"';
+    const csv = "Posición,Nombre,Puntos\r\n" + ranked.map((p, i) => [i + 1, p.name, p.score].map(quote).join(",")).join("\r\n");
+    downloadFile(csv, `teamquiz-resultados-${code}.csv`, "text/csv;charset=utf-8");
+  }
+
+  const shareUrl = useMemo(() => {
+    const u = new URL(location.href);
+    u.search = "";
+    u.hash = "";
+    u.searchParams.set("room", code);
+    return u.toString();
+  }, [code]);
+
+  const t = strings(lang === "both" ? "es" : lang);
+  const langOptions = useMemo(() => {
+    const codes = room?.quiz?.codes || ["ES", "EN"];
+    return [{ v: "both", label: "ES + EN" }, ...codes.map((c) => ({ v: c.toLowerCase(), label: LANG_NAMES[c] || c }))];
+  }, [room?.quiz?.codes]);
+
+  // ---- estados de carga / error
+  if (room === undefined) {
+    return (
+      <div className="arena grid place-items-center">
+        <Loader2 className="animate-spin text-white" size={40} />
+      </div>
+    );
+  }
+  if (room === null) {
+    return (
+      <div className="arena grid place-items-center px-4 text-center">
+        <div className="relative z-10">
+          <p className="text-2xl font-extrabold">Sala no disponible</p>
+          <p className="mt-2 text-indigo-200">El código {code} ya no existe.</p>
+          <button onClick={onLeave} className="mt-6 rounded-xl bg-white px-6 py-3 font-bold text-violet-900">
+            Volver al inicio
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const inGame = phase === "question" || phase === "reveal";
+
+  return (
+    <div className={clsx("arena", hot && "hot")}>
+      <div className="arena-orb -left-20 top-40 h-80 w-80 bg-violet-600" />
+      <div className="arena-orb -right-20 bottom-10 h-96 w-96 bg-fuchsia-600" style={{ animationDelay: "-5s" }} />
+
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 pb-6 pt-4">
+        {/* barra superior */}
+        <header className="mb-4 flex flex-wrap items-center gap-3">
+          <Logo dark />
+          <div className="glass flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm">
+            <span className="font-semibold text-indigo-200">{t.pinShare}</span>
+            <span className="text-lg font-black tracking-[0.2em]">{code}</span>
+          </div>
+          <div className="glass hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold sm:flex">
+            <Users size={16} className="text-fuchsia-300" /> {playerCount}
+          </div>
+          <span className={clsx("hidden rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider sm:inline", isHost ? "bg-amber-400/90 text-amber-950" : "bg-emerald-400/90 text-emerald-950")}>
+            {isHost ? "Host" : t.participant}
+          </span>
+          {inGame && !hot && (
+            <span className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-fuchsia-200 md:flex">
+              <Equalizer className="!h-3" /> LIVE
+            </span>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              aria-label={t.language}
+              className="glass h-10 rounded-xl bg-transparent px-3 text-sm font-semibold text-white outline-none [&>option]:text-slate-900"
+            >
+              {langOptions.map((o) => (
+                <option key={o.v} value={o.v}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <MusicControl />
+            <button onClick={leave} className="glass flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-rose-500/30" aria-label={t.leave}>
+              <DoorOpen size={18} /> <span className="hidden sm:inline">{t.leave}</span>
+            </button>
+          </div>
+        </header>
+
+        {error && (
+          <div role="alert" className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-rose-500/25 px-4 py-2.5 text-sm font-medium ring-1 ring-rose-300/40">
+            {error}
+            <button onClick={() => setError("")} className="font-bold underline">
+              OK
+            </button>
+          </div>
+        )}
+
+        {phase === "lobby" && <Lobby room={room} code={code} isHost={isHost} uid={uid} t={t} ranked={ranked} shareUrl={shareUrl} onStart={start} />}
+
+        {phase === "question" && q && counting && <Countdown n={countNum} index={idx} total={total} title={room.quiz.title} t={t} />}
+
+        {(phase === "reveal" || (phase === "question" && !counting)) && q && (
+          <QuestionStage
+            room={room}
+            q={q}
+            index={idx}
+            phase={phase}
+            remainingMs={remainingMs}
+            lang={lang}
+            t={t}
+            isHost={isHost}
+            uid={uid}
+            answers={answers}
+            picked={picked && picked.idx === idx ? picked.choice : null}
+            onPick={pick}
+            ranked={ranked}
+            onReveal={reveal}
+            onNext={advance}
+            isLast={idx + 1 >= total}
+          />
+        )}
+
+        {phase === "finished" && <Finished ranked={ranked} uid={uid} isHost={isHost} t={t} onExport={exportCsv} onLeave={onLeave} />}
+      </div>
+
+      {/* animación de entrada a la sala */}
+      {intro && (
+        <div className="intro-overlay fixed inset-0 z-50 grid place-items-center text-center" style={{ background: "radial-gradient(circle at center,#4c2bd6 0%,#0c0828 70%)" }}>
+          <div>
+            <div className="pop-in mx-auto mb-4 grid h-24 w-24 place-items-center rounded-3xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-5xl shadow-2xl shadow-fuchsia-500/40">🎮</div>
+            <p className="fade-up text-sm font-bold uppercase tracking-[0.4em] text-fuchsia-300">{isHost ? "Sala creada" : t.youAre}</p>
+            <p className="neon-text pop-in mt-3 text-6xl font-black tracking-[0.2em] sm:text-8xl" style={{ animationDelay: "0.2s" }}>
+              {code}
+            </p>
+            <p className="fade-up mt-4 text-lg font-semibold text-indigo-100" style={{ animationDelay: "0.4s" }}>
+              {isHost ? room.quiz.title : `${session.name} · ${room.quiz.title}`}
+            </p>
+            <div className="mt-5 flex justify-center">
+              <Equalizer className="!h-7" />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
