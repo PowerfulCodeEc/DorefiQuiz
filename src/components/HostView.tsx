@@ -144,7 +144,7 @@ export default function HostView({
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 1</p>
               <h2 className="text-xl font-extrabold tracking-tight">Prepara tu cuestionario</h2>
-              <p className="mt-0.5 text-sm text-slate-500">Importa un TXT TeamQuiz (1.0, 2.0 o 3.0) o créalo desde cero. Se guarda solo en este navegador.</p>
+              <p className="mt-0.5 text-sm text-slate-500">Importa un cuestionario desde un archivo TXT o crea uno nuevo. Tus cambios se guardan automáticamente en este navegador.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept=".txt,text/plain" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
@@ -159,7 +159,7 @@ export default function HostView({
                 size="sm"
                 disabled={!validation.ok}
                 onClick={() => {
-                  downloadFile(toTxt(draft), "teamquiz-cuestionario.txt", "text/plain;charset=utf-8");
+                  downloadFile(toTxt(draft), "dorefiquiz-cuestionario.txt", "text/plain;charset=utf-8");
                   flash("TXT exportado.");
                 }}
               >
@@ -175,10 +175,10 @@ export default function HostView({
           )}
 
           <div className="grid gap-4 sm:grid-cols-6">
-            <Field label="Título" className="sm:col-span-4">
+            <Field label="Título del cuestionario" className="sm:col-span-4">
               <input className={inputCls} maxLength={100} value={draft.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Ej. Capacitación de seguridad" />
             </Field>
-            <Field label="Tiempo por defecto" className="sm:col-span-2">
+            <Field label="Tiempo por pregunta" className="sm:col-span-2">
               <select className={inputCls} value={draft.time} onChange={(e) => patch({ time: Number(e.target.value) })}>
                 {TIMES.map((t) => (
                   <option key={t} value={t}>
@@ -187,16 +187,16 @@ export default function HostView({
                 ))}
               </select>
             </Field>
-            <Field label="Descripción (opcional)" className="sm:col-span-6">
+            <Field label="Descripción del cuestionario (opcional)" className="sm:col-span-6">
               <input className={inputCls} maxLength={300} value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="De qué trata este juego" />
             </Field>
-            <Field label="Orden de preguntas" className="sm:col-span-2">
+            <Field label="Orden de las preguntas" className="sm:col-span-2">
               <select className={inputCls} value={draft.order} onChange={(e) => patch({ order: e.target.value as QuizDraft["order"] })}>
                 <option value="ORIGINAL">Original</option>
                 <option value="ALEATORIO">Aleatorio</option>
               </select>
             </Field>
-            <Field label="Idiomas extra (opcional)" hint="Español e inglés siempre están. Ej: NL, PT, FR" className="sm:col-span-4">
+            <Field label="Idiomas adicionales (opcional)" hint="Español e inglés siempre están. Ej: NL, PT, FR" className="sm:col-span-4">
               <input className={clsx(inputCls, langErr && "!border-rose-400")} value={draft.extraLangs} onChange={(e) => patch({ extraLangs: e.target.value })} placeholder="NL, PT, FR" />
               {langErr && <span className="mt-1 block text-xs font-medium text-rose-600">{langErr}</span>}
             </Field>
