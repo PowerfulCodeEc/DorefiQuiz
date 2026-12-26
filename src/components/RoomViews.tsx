@@ -447,7 +447,23 @@ export function Leaderboard({ ranked, uid, compact = false, t }: { ranked: Ranke
 }
 
 /* --------------------------------------------------------------- FINAL */
-export function Finished({ ranked, uid, isHost, t, onExport, onLeave }: { ranked: Ranked[]; uid: string; isHost: boolean; t: Strings; onExport: () => void; onLeave: () => void }) {
+export function Finished({
+  ranked,
+  uid,
+  isHost,
+  t,
+  onExport,
+  onExportPdf,
+  onLeave,
+}: {
+  ranked: Ranked[];
+  uid: string;
+  isHost: boolean;
+  t: Strings;
+  onExport: () => void;
+  onExportPdf: () => void;
+  onLeave: () => void;
+}) {
   const top = ranked.slice(0, 3);
   const order = [1, 0, 2].filter((i) => top[i]);
   const heights = ["h-44 sm:h-56", "h-32 sm:h-40", "h-24 sm:h-28"];
@@ -509,15 +525,31 @@ export function Finished({ ranked, uid, isHost, t, onExport, onLeave }: { ranked
       </div>
 
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {isHost && (
-          <button onClick={onExport} className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold hover:bg-white/15">
-            <Download size={18} /> Exportar CSV
-          </button>
-        )}
-        <button onClick={onLeave} className="rounded-xl bg-white px-6 py-3 font-extrabold text-violet-900 transition hover:scale-105">
-          {t.leave}
-        </button>
-      </div>
+  {isHost && (
+    <button
+      onClick={onExport}
+      className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold hover:bg-white/15"
+    >
+      <Download size={18} />
+      Exportar CSV
+    </button>
+  )}
+
+  <button
+    onClick={onExportPdf}
+    className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold hover:bg-white/15"
+  >
+    <Download size={18} />
+    {isHost ? "Descargar guía de estudio PDF" : "Descargar mi repaso PDF"}
+  </button>
+
+  <button
+    onClick={onLeave}
+    className="rounded-xl bg-white px-6 py-3 font-extrabold text-violet-900 transition hover:scale-105"
+  >
+    {t.leave}
+  </button>
+</div>
     </div>
   );
 }

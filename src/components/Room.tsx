@@ -9,6 +9,7 @@ import { LANG_NAMES, downloadFile, type Letter } from "../lib/quiz";
 import { getAnswers, points, sortedPlayers, type RoomData, type Session } from "../lib/room";
 import { Countdown, Finished, Lobby, QuestionStage } from "./RoomViews";
 import { Equalizer, Logo, MusicControl } from "./ui";
+import { downloadPdfReport } from "../lib/pdfReport";
 
 const LEAD_MS = 3000; // cuenta regresiva previa a cada pregunta
 const AUTO_ADVANCE_MS = 10000;
@@ -265,6 +266,22 @@ useEffect(() => {
     downloadFile(csv, `teamquiz-resultados-${code}.csv`, "text/csv;charset=utf-8");
   }
 
+  function exportPdf() {
+  if (!room) return;
+
+  downloadPdfReport({
+    room,
+    code,
+    lang,
+    ...(isHost
+      ? {}
+      : {
+          uid,
+          participantName: session.name,
+        }),
+  });
+}
+
   const shareUrl = useMemo(() => {
     const u = new URL(location.href);
     u.search = "";
@@ -381,7 +398,17 @@ useEffect(() => {
           />
         )}
 
-        {phase === "finished" && <Finished ranked={ranked} uid={uid} isHost={isHost} t={t} onExport={exportCsv} onLeave={onLeave} />}
+        {phase === "finished" && (
+  <Finished
+    ranked={ranked}
+    uid={uid}
+    isHost={isHost}
+    t={t}
+    onExport={exportCsv}
+    onExportPdf={exportPdf}
+    onLeave={onLeave}
+  />
+)}
       </div>
 
       {/* animación de entrada a la sala */}
