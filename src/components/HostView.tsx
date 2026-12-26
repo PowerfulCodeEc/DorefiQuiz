@@ -136,7 +136,7 @@ export default function HostView({
   ];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid items-start gap-6 grid-cols-1">
       <div className="space-y-6">
         {/* 1. Datos */}
         <Card>
@@ -312,7 +312,7 @@ export default function HostView({
       </div>
 
       {/* 3. Lanzar */}
-      <aside className="space-y-4 lg:sticky lg:top-5">
+      <aside className="space-y-4">
         <Card className="!p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 3</p>
           <h2 className="text-xl font-extrabold tracking-tight">Ajustes y lanzamiento</h2>
