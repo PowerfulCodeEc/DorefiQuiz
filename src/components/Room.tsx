@@ -88,8 +88,9 @@ export default function Room({ backend, session, onLeave }: { backend: Backend; 
   const remaining = Math.ceil(remainingMs / 1000);
   const hot = phase === "question" && !counting && remaining > 0 && remaining <= 5;
 
-  // ---- música por escena
- useEffect(() => {
+  // ---- Música dinámica de DorefiQuiz
+
+useEffect(() => {
   if (!phase) return;
 
   if (phase === "lobby") {
@@ -101,18 +102,30 @@ export default function Room({ backend, session, onLeave }: { backend: Backend; 
   } else if (phase === "finished") {
     music.setScene("finished");
   }
- }, [phase, counting]);
-  useEffect(() => () => music.setScene("off"), []);
+}, [phase, counting]);
 
-  useEffect(() => {
-  if (phase === "question" && !counting) {
-    music.nextMelody();
+// Detener música al salir de la sala.
+useEffect(() => {
+  return () => {
+    music.setScene("off");
+  };
+}, []);
+
+// Aumentar tensión según el tiempo restante.
+useEffect(() => {
+  if (phase !== "question" || counting || remaining <= 0) {
+    music.setIntensity(0);
+    return;
   }
-}, [phase, idx, counting]);
 
-  useEffect(() => {
-    music.setIntensity(phase === "question" && !counting ? (remaining <= 5 ? 1 : remaining <= 10 ? 0.6 : 0.2) : 0);
-  }, [phase, counting, remaining]);
+  if (remaining <= 5) {
+    music.setIntensity(1);
+  } else if (remaining <= 10) {
+    music.setIntensity(0.6);
+  } else {
+    music.setIntensity(0.2);
+  }
+}, [phase, counting, remaining]);
 
   // ---- efectos de sonido
   useEffect(() => {
