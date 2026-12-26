@@ -44,6 +44,23 @@ const PROG: Record<Exclude<Scene, "off">, Chord[]> = {
   ],
 };
 
+// Variaciones musicales para DorefiQuiz
+const MELODIES = {
+  lobby: [
+    [0, 4, 7, 12, 7, 4, 2, 4],
+    [0, 2, 5, 9, 7, 5, 2, 0],
+    [0, 7, 9, 12, 9, 7, 4, 2],
+  ],
+
+  question: [
+    [0, 3, 7, 10, 7, 3, 5, 7],
+    [0, 7, 12, 10, 7, 5, 3, 5],
+    [0, 5, 7, 12, 10, 7, 5, 3],
+    [0, 3, 5, 7, 10, 12, 7, 5],
+    [0, 7, 5, 3, 7, 10, 12, 7],
+  ],
+};
+
 class MusicEngine {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -55,9 +72,29 @@ class MusicEngine {
   private nextTime = 0;
   private timer: number | null = null;
   private intensity = 0;
+  private melodyIndex = 0;
+  private lastMelodyIndex = -1;
   private _muted = localStorage.getItem("tq-muted") === "1";
   private _volume = Number(localStorage.getItem("tq-volume") ?? "0.7");
   private listeners = new Set<() => void>();
+
+  nextMelody() {
+  const melodies =
+    this.scene === "lobby"
+      ? MELODIES.lobby
+      : MELODIES.question;
+
+  if (melodies.length <= 1) return;
+
+  let next = this.melodyIndex;
+
+  do {
+    next = Math.floor(Math.random() * melodies.length);
+  } while (next === this.lastMelodyIndex);
+
+  this.melodyIndex = next;
+  this.lastMelodyIndex = next;
+}
 
   get muted() {
     return this._muted;
@@ -122,6 +159,9 @@ class MusicEngine {
     if (s === this.scene) return;
     this.scene = s;
     this.step = 0;
+    if (s === "lobby" || s === "question") {
+    this.nextMelody();
+  }
     if (s === "off") {
       this.stopLoop();
       return;
@@ -235,12 +275,22 @@ class MusicEngine {
         const oct = s === 6 || s === 14 ? 12 : 0;
         this.tone(mtof(chord.root + oct), t, sd * 1.8, "sawtooth", 0.24, 420 + I * 500);
       }
-      // arpegio lead
-      const pat = [0, 1, 2, 1, 2, 1, 0, 1];
-      if (s % 2 === 0 || I > 0.5) {
-        const n = tri[pat[s % 8] % 3] + 36 + (s >= 8 && I > 0.3 ? 12 : 0);
-        this.tone(mtof(chord.root + n), t, sd * 1.4, "square", 0.045 + I * 0.02, 2600);
-      }
+      // Melodía variable durante las preguntas
+const melody = MELODIES.question[this.melodyIndex];
+
+if (s % 2 === 0 || I > 0.5) {
+  const note = melody[Math.floor(s / 2) % melody.length];
+  const n = note + 36 + (s >= 8 && I > 0.3 ? 12 : 0);
+
+  this.tone(
+    mtof(chord.root + n),
+    t,
+    sd * 1.4,
+    "square",
+    0.045 + I * 0.02,
+    2600
+  );
+}
       // pad tenso
       if (s === 0) {
         for (const iv of tri) this.tone(mtof(chord.root + 24 + iv), t, sd * 15, "sawtooth", 0.025, 1200, undefined, 0.2);
@@ -250,8 +300,17 @@ class MusicEngine {
       if (s % 4 === 2) this.noiseHit(t, 0.03, 0.07, 8500);
       if (s === 8) this.noiseHit(t, 0.1, 0.15, 2000);
       if (s % 2 === 0) this.tone(mtof(chord.root), t, sd * 3, "triangle", 0.2, 600);
-      const pat = [0, 1, 2, 1, 2, 1, 0, 2];
-      this.tone(mtof(chord.root + 24 + tri[pat[(s >> 1) % 8] % 3]), t, sd * 2.4, "triangle", 0.09, 3000);
+      const melody = MELODIES.lobby[this.melodyIndex];
+const note = melody[Math.floor(s / 2) % melody.length];
+
+this.tone(
+  mtof(chord.root + 24 + note),
+  t,
+  sd * 2.4,
+  "triangle",
+  0.09,
+  3000
+);
       if (s === 0) for (const iv of tri) this.tone(mtof(chord.root + 24 + iv), t, sd * 15, "sine", 0.05, 1500, undefined, 0.3);
     } else if (sc === "reveal") {
       if (s % 8 === 0) this.kick(t, 0.45);

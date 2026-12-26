@@ -89,14 +89,26 @@ export default function Room({ backend, session, onLeave }: { backend: Backend; 
   const hot = phase === "question" && !counting && remaining > 0 && remaining <= 5;
 
   // ---- música por escena
-  useEffect(() => {
-    if (!phase) return;
-    if (phase === "lobby") music.setScene("lobby");
-    else if (phase === "question") music.setScene(counting ? "off" : "question");
-    else if (phase === "reveal") music.setScene("reveal");
-    else music.setScene("finished");
-  }, [phase, counting]);
+ useEffect(() => {
+  if (!phase) return;
+
+  if (phase === "lobby") {
+    music.setScene("lobby");
+  } else if (phase === "question") {
+    music.setScene(counting ? "off" : "question");
+  } else if (phase === "reveal") {
+    music.setScene("reveal");
+  } else if (phase === "finished") {
+    music.setScene("finished");
+  }
+ }, [phase, counting]);
   useEffect(() => () => music.setScene("off"), []);
+
+  useEffect(() => {
+  if (phase === "question" && !counting) {
+    music.nextMelody();
+  }
+}, [phase, idx, counting]);
 
   useEffect(() => {
     music.setIntensity(phase === "question" && !counting ? (remaining <= 5 ? 1 : remaining <= 10 ? 0.6 : 0.2) : 0);
