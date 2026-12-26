@@ -9,9 +9,9 @@ import type { Meta, Session } from "../lib/room";
 import { Btn, Card, inputCls } from "./ui";
 
 const LANGS = [
-  { id: "en", label: "English", flag: "🇬🇧" },
-  { id: "es", label: "Español", flag: "🇪🇨" },
-  { id: "nl", label: "Nederlands", flag: "🇳🇱" },
+  { id: "en", label: "English"},
+  { id: "es", label: "Español"},
+  { id: "nl", label: "Nederlands"},
 ];
 
 export default function JoinView({
@@ -164,7 +164,6 @@ export default function JoinView({
                     lang === l.id ? "border-violet-500 bg-violet-50 text-violet-700 ring-4 ring-violet-500/10" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                   )}
                 >
-                  <span className="mr-1">{l.flag}</span>
                   {l.label}
                 </button>
               ))}
