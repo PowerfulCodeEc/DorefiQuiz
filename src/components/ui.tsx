@@ -12,10 +12,17 @@ export function Logo({ dark = false, size = "md" }: { dark?: boolean; size?: "md
           size === "lg" ? "h-12 w-12 text-2xl" : "h-9 w-9 text-lg"
         )}
       >
-        <span className="font-black leading-none">T</span>
+        <span className="font-black leading-none">D</span>
       </div>
-      <span className={clsx("font-extrabold tracking-tight", size === "lg" ? "text-3xl" : "text-xl", dark ? "text-white" : "text-slate-900")}>
-        Team<span className="text-violet-500">Quiz</span>
+
+      <span
+        className={clsx(
+          "font-extrabold tracking-tight",
+          size === "lg" ? "text-3xl" : "text-xl",
+          dark ? "text-white" : "text-slate-900"
+        )}
+      >
+        Dorefi<span className="text-violet-500">Quiz</span>
       </span>
     </div>
   );

@@ -156,7 +156,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="px-4 pb-8 pt-2 text-center text-xs text-slate-400">TeamQuiz · Los cuestionarios se respaldan con TXT, sin biblioteca compartida.</footer>
+      <footer className="px-4 pb-8 pt-2 text-center text-xs text-slate-400">DorefiQuiz · Una forma divertida de aprender juntos.</footer>
     </div>
   );
 }

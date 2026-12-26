@@ -74,12 +74,12 @@ export default function JoinView({
             <Zap size={14} /> Quiz en vivo · Live quiz
           </span>
           <h2 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
-            Entra a la sala.
+            Aprende jugando<br />
             <br />
-            <span className="bg-gradient-to-r from-amber-300 to-fuchsia-300 bg-clip-text text-transparent">Gana el podio.</span>
+            <span className="bg-gradient-to-r from-amber-300 to-fuchsia-300 bg-clip-text text-transparent">Desafía tus conocimientos</span>
           </h2>
           <p className="mt-4 max-w-md text-[15px] text-indigo-100/90">
-            Cada persona juega en su idioma. Responde rápido, suma puntos y compite en tiempo real con música y ambiente de torneo.
+            Participa en cuestionarios interactivos, pon a prueba tus conocimientos y disfruta aprendiendo junto a otros.
           </p>
           <ul className="mt-8 space-y-4 text-sm">
             {[
