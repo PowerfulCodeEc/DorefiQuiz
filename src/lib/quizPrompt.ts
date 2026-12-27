@@ -11,13 +11,13 @@ Trabajarás con DorefiQuiz, una plataforma de cuestionarios interactivos que per
 
 Analiza el documento que te proporcionaré y genera un cuestionario educativo de alta calidad compatible con DorefiQuiz.
 
-El resultado final debe ser un archivo TXT que respete estrictamente el formato técnico TEAMQUIZ 3.0.
+El resultado final debe ser un archivo TXT que respete estrictamente el formato técnico DOREFIQUIZ 3.0.
 
 IMPORTANTE:
 
 Aunque la plataforma se llama DorefiQuiz, el archivo debe conservar el identificador:
 
-TEAMQUIZ: 3.0
+DOREFIQUIZ: 3.0
 
 Este identificador es obligatorio para mantener la compatibilidad con el importador.
 
@@ -149,9 +149,9 @@ Si el cuestionario se crea únicamente en español:
 
 - Completa todos los campos en español.
 - No es obligatorio completar las traducciones en inglés.
-- Mantén la compatibilidad con el formato TEAMQUIZ 3.0.
+- Mantén la compatibilidad con el formato DOREFIQUIZ 3.0.
 
-# 5. FORMATO OBLIGATORIO TEAMQUIZ 3.0
+# 5. FORMATO OBLIGATORIO DOREFIQUIZ 3.0
 
 Respeta exactamente:
 
@@ -163,7 +163,7 @@ Respeta exactamente:
 
 CABECERA OBLIGATORIA:
 
-TEAMQUIZ: 3.0
+DOREFIQUIZ: 3.0
 TITULO: [Título representativo]
 DESCRIPCION: [Breve descripción]
 IDIOMAS: ES, EN
@@ -305,7 +305,7 @@ Antes de entregar el resultado:
 9. Comprueba los tiempos permitidos.
 10. Verifica la cabecera.
 11. Comprueba que el archivo utilice UTF-8.
-12. Verifica la compatibilidad con TEAMQUIZ 3.0.
+12. Verifica la compatibilidad con DOREFIQUIZ 3.0.
 13. Comprueba las traducciones cuando existan.
 14. No inventes respuestas.
 15. No inventes explicaciones.
@@ -355,7 +355,7 @@ DorefiQuiz_[NombreDelTema].txt
 REQUISITOS:
 
 1. El archivo debe contener exclusivamente el cuestionario.
-2. Utiliza el formato TEAMQUIZ 3.0.
+2. Utiliza el formato DOREFIQUIZ 3.0.
 3. No incluyas comentarios externos.
 4. No utilices Markdown dentro del archivo.
 5. Conserva los caracteres especiales.

@@ -357,7 +357,7 @@ useEffect(() => {
   function exportCsv() {
     const quote = (v: string | number) => '"' + String(v).replace(/"/g, '""') + '"';
     const csv = "Posición,Nombre,Puntos\r\n" + ranked.map((p, i) => [i + 1, p.name, p.score].map(quote).join(",")).join("\r\n");
-    downloadFile(csv, `teamquiz-resultados-${code}.csv`, "text/csv;charset=utf-8");
+    downloadFile(csv, `DorefiQuiz-resultados-${code}.csv`, "text/csv;charset=utf-8");
   }
 
   function exportPdf() {

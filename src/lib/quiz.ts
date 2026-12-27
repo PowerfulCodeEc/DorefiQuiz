@@ -81,9 +81,9 @@ export function blankQuestion(codes: string[], time: number): Question {
   return { t, correct: "A", time };
 }
 
-export const EXAMPLE_TXT = `TEAMQUIZ: 2.0
+export const EXAMPLE_TXT = `DOREFIQUIZ: 3.0
 TITULO: Capacitación bilingüe
-DESCRIPCION: Ejemplo de TeamQuiz
+DESCRIPCION: Ejemplo de DorefiQuiz
 IDIOMAS: ES, EN
 TIEMPO_DEFAULT: 30
 ORDEN: ORIGINAL
@@ -156,8 +156,9 @@ export function parseTxt(text: string): QuizDraft {
   }
 
   const meta = fields(sections.shift() || "");
-  const v = meta.TEAMQUIZ;
-  if (!["1.0", "2.0", "3.0"].includes(v)) throw new Error("TEAMQUIZ debe ser 1.0, 2.0 o 3.0");
+  const v = meta.DOREFIQUIZ || meta.TEAMQUIZ;
+  if (!["1.0", "2.0", "3.0"].includes(v))
+  throw new Error("Formato TXT no compatible. Utiliza DorefiQuiz 3.0.");
   if (!meta.TITULO || meta.TITULO.length > 100) throw new Error("TITULO es obligatorio (máx. 100 caracteres)");
   const codes =
     v === "3.0" ? (meta.IDIOMAS || "ES, EN").split(",").map((x) => x.trim().toUpperCase()) : ["ES", "EN"];
@@ -196,7 +197,7 @@ export function parseTxt(text: string): QuizDraft {
 /** Exporta a TXT TeamQuiz 3.0 */
 export function toTxt(d: QuizDraft): string {
   const codes = parseLangs(d.extraLangs);
-  const h = `TEAMQUIZ: 3.0\nTITULO: ${d.title}\nDESCRIPCION: ${d.description}\nIDIOMAS: ${codes.join(", ")}\nTIEMPO_DEFAULT: ${d.time}\nORDEN: ${d.order}`;
+  const h = `DOREFIQUIZ: 3.0\nTITULO: ${d.title}\nDESCRIPCION: ${d.description}\nIDIOMAS: ${codes.join(", ")}\nTIEMPO_DEFAULT: ${d.time}\nORDEN: ${d.order}`;
   const body = d.questions.map((q) => {
     let t = "";
     for (const code of codes) {
