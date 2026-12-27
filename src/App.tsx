@@ -39,6 +39,24 @@ export default function App() {
   const [backend, setBackend] = useState<Backend | null>(null);
   const [status, setStatus] = useState<"connecting" | "online" | "error">("connecting");
   const [view, setView] = useState<"join" | "host">("join");
+
+  useEffect(() => {
+  if (!initialCode) return;
+
+  const timer = window.setTimeout(() => {
+    document.getElementById("pin")?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+
+    document.getElementById("pname")?.focus({
+      preventScroll: true,
+    });
+  }, 400);
+
+  return () => window.clearTimeout(timer);
+}, [initialCode]);
+
   const [session, setSession] = useState<Session | null>(loadSession);
   const [draft, setDraft] = useState<QuizDraft>(loadDraft);
   const [attempt, setAttempt] = useState(0);
