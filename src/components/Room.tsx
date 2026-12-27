@@ -157,6 +157,47 @@ useEffect(() => {
     prevPlayers.current = playerCount;
   }, [playerCount, phase]);
 
+  useEffect(() => {
+  if (!isHost || !phase || phase === "finished") return;
+
+  let wakeLock: WakeLockSentinel | null = null;
+  let active = true;
+
+  const requestWakeLock = async () => {
+    if (!("wakeLock" in navigator)) return;
+
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+
+      if (!active) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (error) {
+      console.warn("Wake Lock no disponible:", error);
+    }
+  };
+
+  void requestWakeLock();
+
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible" && active) {
+      void requestWakeLock();
+    }
+  };
+
+  document.addEventListener("visibilitychange", handleVisibility);
+
+  return () => {
+    active = false;
+    document.removeEventListener("visibilitychange", handleVisibility);
+
+    if (wakeLock) {
+      void wakeLock.release();
+    }
+  };
+}, [isHost, phase]);
+
   // ---- acciones del organizador
   const reveal = useCallback(async () => {
     if (!isHost) return;
@@ -180,14 +221,28 @@ useEffect(() => {
   }, [db, code, isHost, serverNow]);
 
   const start = async () => {
-    music.unlock();
-    if (!isHost || room?.meta.phase !== "lobby") return;
-    try {
-      await update(ref(db, `rooms/${code}/meta`), { phase: "question", index: 0, startedAt: serverNow() + LEAD_MS });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+  music.unlock();
+
+  if (!isHost || room?.meta.phase !== "lobby") return;
+
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
     }
-  };
+  } catch (error) {
+    console.warn("No se pudo activar pantalla completa:", error);
+  }
+
+  try {
+    await update(ref(db, `rooms/${code}/meta`), {
+      phase: "question",
+      index: 0,
+      startedAt: serverNow() + LEAD_MS,
+    });
+  } catch (e) {
+    setError(e instanceof Error ? e.message : String(e));
+  }
+};
 
   // revelar al terminar el tiempo (o cuando todos respondieron)
   useEffect(() => {

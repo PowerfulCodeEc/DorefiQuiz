@@ -528,7 +528,7 @@ export function Finished({
   {isHost && (
     <button
       onClick={onExport}
-      className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold hover:bg-white/15"
+      className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-white/15 hover:shadow-xl active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
     >
       <Download size={18} />
       Exportar CSV
@@ -537,7 +537,7 @@ export function Finished({
 
   <button
     onClick={onExportPdf}
-    className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold hover:bg-white/15"
+    className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-white/15 hover:shadow-xl active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
   >
     <Download size={18} />
     {isHost ? "Descargar guía de estudio PDF" : "Descargar mi repaso PDF"}
