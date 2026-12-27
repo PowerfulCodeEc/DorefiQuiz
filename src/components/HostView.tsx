@@ -23,6 +23,7 @@ import {
 } from "../lib/quiz";
 import QuestionEditor from "./QuestionEditor";
 import { Btn, Card, Field, inputCls } from "./ui";
+import { QUIZ_AI_PROMPT } from "../lib/quizPrompt";
 
 function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[] }) {
   return (
@@ -154,6 +155,21 @@ export default function HostView({
               <Btn variant="secondary" size="sm" onClick={() => loadText(EXAMPLE_TXT)}>
                 <Sparkles size={16} /> Cargar ejemplo
               </Btn>
+              <Btn
+  variant="secondary"
+  size="sm"
+  onClick={async () => {
+    try {
+      await navigator.clipboard.writeText(QUIZ_AI_PROMPT);
+      flash("Prompt para IA copiado. Pégalo en tu asistente de IA.");
+    } catch {
+      flash("No se pudo copiar el prompt.", true);
+    }
+  }}
+>
+  <Sparkles size={16} />
+  Copiar prompt para IA
+</Btn>
               <Btn
                 variant="secondary"
                 size="sm"
