@@ -342,6 +342,37 @@ useEffect(() => {
     }
   }
 
+  // Cerrar definitivamente la sala y eliminar sus datos
+async function closeRoom() {
+  if (!isHost) return;
+
+  const confirmed = window.confirm(
+    "¿Deseas finalizar y cerrar esta sala?\n\n" +
+    "Se eliminarán permanentemente:\n" +
+    "• El cuestionario\n" +
+    "• Los participantes\n" +
+    "• Las respuestas\n" +
+    "• Las puntuaciones\n\n" +
+    "Asegúrate de descargar los reportes antes de continuar.\n\n" +
+    "Esta acción no se puede deshacer."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await remove(ref(db, `rooms/${code}`));
+
+    music.setScene("off");
+
+    onLeave();
+  } catch (e) {
+    setError(
+      "No se pudo cerrar la sala: " +
+      (e instanceof Error ? e.message : String(e))
+    );
+  }
+}
+
   async function leave() {
     if (!(isHost ? confirm("¿Salir de la sala? La partida seguirá disponible por si vuelves.") : confirm("¿Salir de la sala?"))) return;
     if (!isHost && phase === "lobby") {
@@ -404,6 +435,24 @@ useEffect(() => {
         <div className="relative z-10">
           <p className="text-2xl font-extrabold">Sala no disponible</p>
           <p className="mt-2 text-indigo-200">El código {code} ya no existe.</p>
+          {isHost && (
+  <button
+    type="button"
+    onClick={closeRoom}
+    className="glass flex h-10 items-center gap-2 rounded-xl
+    px-3 text-sm font-semibold text-rose-200
+    transition-all duration-200
+    hover:scale-105 hover:bg-rose-500/30
+    active:scale-95"
+    title="Eliminar definitivamente la sala"
+  >
+    <DoorOpen size={18} />
+
+    <span className="hidden sm:inline">
+      Finalizar y cerrar sala
+    </span>
+  </button>
+)}
           <button onClick={onLeave} className="mt-6 rounded-xl bg-white px-6 py-3 font-bold text-violet-900">
             Volver al inicio
           </button>
