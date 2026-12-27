@@ -1,6 +1,12 @@
 import { onValue, ref, remove, runTransaction, set, update } from "firebase/database";
 import clsx from "clsx";
-import { DoorOpen, Loader2, Users } from "lucide-react";
+import {
+  DoorOpen,
+  Loader2,
+  Users,
+  Maximize,
+  Minimize,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Backend } from "../lib/firebase";
 import { strings } from "../lib/i18n";
@@ -24,12 +30,33 @@ export default function Room({ backend, session, onLeave }: { backend: Backend; 
   const [lang, setLang] = useState(session.lang === "both" ? "both" : session.lang);
   const [now, setNow] = useState(serverNow);
   const [intro, setIntro] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(
+  Boolean(document.fullscreenElement)
+);
   const [picked, setPicked] = useState<{ idx: number; choice: Letter } | null>(null);
   const roomRef = useRef<RoomData | null | undefined>(undefined);
   const scoredRef = useRef(-1);
   const pendingRef = useRef(false);
   const prevCounting = useRef(false);
   const prevPlayers = useRef(0);
+
+  useEffect(() => {
+  const handleFullscreenChange = () => {
+    setIsFullscreen(Boolean(document.fullscreenElement));
+  };
+
+  document.addEventListener(
+    "fullscreenchange",
+    handleFullscreenChange
+  );
+
+  return () => {
+    document.removeEventListener(
+      "fullscreenchange",
+      handleFullscreenChange
+    );
+  };
+}, []);
 
   // ---- suscripción a la sala
   useEffect(() => {
@@ -219,6 +246,18 @@ useEffect(() => {
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [db, code, isHost, serverNow]);
+
+  const toggleFullscreen = async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (error) {
+    console.warn("No se pudo cambiar la pantalla completa:", error);
+  }
+};
 
   const start = async () => {
   music.unlock();
@@ -413,6 +452,32 @@ useEffect(() => {
               ))}
             </select>
             <MusicControl />
+            {isHost && (
+  <button
+    type="button"
+    onClick={toggleFullscreen}
+    aria-label={
+      isFullscreen
+        ? "Salir de pantalla completa"
+        : "Activar pantalla completa"
+    }
+    title={
+      isFullscreen
+        ? "Salir de pantalla completa"
+        : "Pantalla completa"
+    }
+    className="glass flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-all duration-200 hover:scale-105 hover:bg-white/15 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
+  >
+    {isFullscreen ? (
+      <Minimize size={18} />
+    ) : (
+      <Maximize size={18} />
+    )}
+    <span className="hidden lg:inline">
+      {isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+    </span>
+  </button>
+)}
             <button onClick={leave} className="glass flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition hover:bg-rose-500/30" aria-label={t.leave}>
               <DoorOpen size={18} /> <span className="hidden sm:inline">{t.leave}</span>
             </button>
