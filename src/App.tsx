@@ -7,7 +7,9 @@ import {
   WifiOff,
   RotateCcw,
   Plus,
+  HeartHandshake,
 } from "lucide-react";
+
 
 import { useEffect, useState } from "react";
 import { get, ref } from "firebase/database";
@@ -635,7 +637,35 @@ export default function App() {
             />
           </>
         )}
-      </main>
+            </main>
+
+      {/* Mensaje sobre el proyecto y la privacidad */}
+      <section
+        aria-labelledby="dorefiquiz-privacy-title"
+        className="mx-auto max-w-6xl px-4 pb-6"
+      >
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
+            <HeartHandshake size={26} strokeWidth={1.8} />
+          </div>
+
+          <div>
+            <h2
+              id="dorefiquiz-privacy-title"
+              className="text-base font-extrabold text-violet-900"
+            >
+              Gratis para aprender y compartir
+            </h2>
+
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              DorefiQuiz es un proyecto gratuito creado para disfrutar
+              del aprendizaje en equipo. Las partidas son temporales
+              y sus datos se eliminan al cerrar la sala o después
+              de 24 horas de inactividad del organizador.
+            </p>
+          </div>
+        </div>
+      </section>
 
       <footer className="px-4 pb-8 pt-2 text-center text-xs text-slate-400">
         DorefiQuiz · Una forma divertida de aprender juntos.
