@@ -1,4 +1,4 @@
-import { ref, runTransaction } from "firebase/database";
+import { ref, runTransaction, serverTimestamp } from "firebase/database";
 import clsx from "clsx";
 import { CheckCircle2, Circle, Download, FileUp, Loader2, Plus, Rocket, Sparkles, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -113,7 +113,20 @@ export default function HostView({
       for (let i = 0; i < 10; i++) {
         const code = String(Math.floor(100000 + Math.random() * 900000));
         const meta: Meta = { phase: "lobby", index: -1, mode, advance, scoring, startedAt: 0 };
-        const res = await runTransaction(ref(backend.db, "rooms/" + code), (cur) => (cur === null ? { host: backend.uid, quiz, meta } : undefined), { applyLocally: false });
+        const res = await runTransaction(
+  ref(backend.db, "rooms/" + code),
+  (cur) =>
+    cur === null
+      ? {
+          host: backend.uid,
+          quiz,
+          meta,
+          createdAt: serverTimestamp(),
+          lastHostActivity: serverTimestamp(),
+        }
+      : undefined,
+  { applyLocally: false }
+);
         if (res.committed) {
           onCreated({ code, host: true, name: "Organizador", lang: "es" });
           return;

@@ -1,4 +1,12 @@
-import { onValue, ref, remove, runTransaction, set, update } from "firebase/database";
+import {
+  onValue,
+  ref,
+  remove,
+  runTransaction,
+  set,
+  update,
+  serverTimestamp,
+} from "firebase/database";
 import clsx from "clsx";
 import {
   DoorOpen,
@@ -73,6 +81,49 @@ export default function Room({
 
     return () => off();
   }, [db, code]);
+
+// Registrar actividad del organizador cada 60 segundos
+useEffect(() => {
+  if (!isHost || room === null || room === undefined) return;
+
+  let active = true;
+
+  const updateActivity = async () => {
+    if (!active || document.visibilityState !== "visible") return;
+
+    try {
+      await update(ref(db, `rooms/${code}`), {
+        lastHostActivity: serverTimestamp(),
+      });
+    } catch (error) {
+      console.warn("No se pudo actualizar la actividad:", error);
+    }
+  };
+
+  // Registrar actividad al entrar o recuperar la sala
+  void updateActivity();
+
+  // Actualizar cada minuto
+  const interval = window.setInterval(() => {
+    void updateActivity();
+  }, 60000);
+
+  // Actualizar al regresar a la pestaña
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible") {
+      void updateActivity();
+    }
+  };
+
+  document.addEventListener("visibilitychange", handleVisibility);
+
+  return () => {
+    active = false;
+    window.clearInterval(interval);
+    document.removeEventListener("visibilitychange", handleVisibility);
+  };
+}, [db, code, isHost, room !== null && room !== undefined]);
+
 
   // Desbloquear audio
   useEffect(() => {
