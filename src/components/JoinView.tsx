@@ -19,15 +19,18 @@ export default function JoinView({
   initialCode,
   onEnter,
   onGoHost,
+  lang,
+  onLanguageChange,
 }: {
   backend: Backend | null;
   initialCode: string;
   onEnter: (s: Session) => void;
   onGoHost: () => void;
+  lang: string;
+  onLanguageChange: (lang: string) => void;
 }) {
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState(() => localStorage.getItem("tq-name") || "");
-  const [lang, setLang] = useState(() => localStorage.getItem("tq-lang") || "es");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const t = strings(lang);
@@ -157,7 +160,7 @@ export default function JoinView({
                 <button
                   key={l.id}
                   type="button"
-                  onClick={() => setLang(l.id)}
+                  onClick={() => onLanguageChange(l.id)}
                   aria-pressed={lang === l.id}
                   className={clsx(
                     "rounded-xl border px-2 py-2.5 text-sm font-semibold transition",

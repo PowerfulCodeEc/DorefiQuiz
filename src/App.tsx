@@ -139,6 +139,16 @@ export default function App() {
   const [draft, setDraft] =
     useState<QuizDraft>(loadDraft);
 
+  const [appLang, setAppLang] = useState(() => {
+  const saved = localStorage.getItem("tq-lang");
+  return saved === "en" || saved === "nl" ? saved : "es";
+});
+
+const changeAppLanguage = (language: string) => {
+  setAppLang(language);
+  localStorage.setItem("tq-lang", language);
+};
+
   const [attempt, setAttempt] = useState(0);
 
   const [recovery, setRecovery] = useState(
@@ -472,14 +482,40 @@ export default function App() {
   ];
 
   const showRecovery =
-    !initialCode &&
-    recovery &&
-    (recoveryStatus === "error" ||
-      recoveryStatus === "available" ||
-      recoveryStatus === "checking");
+  !initialCode &&
+  recovery &&
+  (recoveryStatus === "error" ||
+    recoveryStatus === "available" ||
+    recoveryStatus === "checking");
 
-  return (
-    <div className="min-h-screen">
+// Traducciones del anuncio de privacidad
+const privacyMessages = {
+  es: {
+    title: "Gratis para aprender y compartir",
+    description:
+      "DorefiQuiz es un proyecto gratuito creado para disfrutar del aprendizaje en equipo. Las partidas son temporales y sus datos se eliminan al cerrar la sala o después de 24 horas de inactividad del organizador.",
+  },
+
+  en: {
+    title: "Free to learn and share",
+    description:
+      "DorefiQuiz is a free project created to make learning together fun. Game rooms are temporary, and their data is deleted when the host closes the room or after 24 hours of host inactivity.",
+  },
+
+  nl: {
+    title: "Gratis leren en delen",
+    description:
+      "DorefiQuiz is een gratis project om samen leren leuk te maken. Spelkamers zijn tijdelijk en de gegevens worden verwijderd wanneer de organisator de kamer sluit of na 24 uur inactiviteit van de organisator.",
+  },
+};
+
+// Elegir la traducción según el idioma seleccionado
+const privacy =
+  privacyMessages[appLang as keyof typeof privacyMessages] ??
+  privacyMessages.es;
+
+return (
+  <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
           <Logo />
@@ -611,11 +647,13 @@ export default function App() {
 
         {view === "join" ? (
           <JoinView
-            backend={backend}
-            initialCode={initialCode}
-            onEnter={enter}
-            onGoHost={() => setView("host")}
-          />
+  backend={backend}
+  initialCode={initialCode}
+  onEnter={enter}
+  onGoHost={() => setView("host")}
+  lang={appLang}
+  onLanguageChange={changeAppLanguage}
+/>
         ) : (
           <>
             <div className="mb-6">
@@ -641,31 +679,30 @@ export default function App() {
 
       {/* Mensaje sobre el proyecto y la privacidad */}
       <section
-        aria-labelledby="dorefiquiz-privacy-title"
-        className="mx-auto max-w-6xl px-4 pb-6"
+  aria-labelledby="dorefiquiz-privacy-title"
+  className="mx-auto max-w-6xl px-4 pb-6"
+>
+  <div className="flex flex-col items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
+
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
+      <HeartHandshake size={26} strokeWidth={1.8} />
+    </div>
+
+    <div>
+      <h2
+        id="dorefiquiz-privacy-title"
+        className="text-base font-extrabold text-violet-900"
       >
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
-            <HeartHandshake size={26} strokeWidth={1.8} />
-          </div>
+        {privacy.title}
+      </h2>
 
-          <div>
-            <h2
-              id="dorefiquiz-privacy-title"
-              className="text-base font-extrabold text-violet-900"
-            >
-              Gratis para aprender y compartir
-            </h2>
+      <p className="mt-1 text-sm leading-relaxed text-slate-600">
+        {privacy.description}
+      </p>
+    </div>
 
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              DorefiQuiz es un proyecto gratuito creado para disfrutar
-              del aprendizaje en equipo. Las partidas son temporales
-              y sus datos se eliminan al cerrar la sala o después
-              de 24 horas de inactividad del organizador.
-            </p>
-          </div>
-        </div>
-      </section>
+  </div>
+</section>
 
       <footer className="px-4 pb-8 pt-2 text-center text-xs text-slate-400">
         DorefiQuiz · Una forma divertida de aprender juntos.
