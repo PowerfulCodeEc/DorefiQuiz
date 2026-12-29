@@ -12,7 +12,7 @@ import {
 
 
 import { useEffect, useState } from "react";
-import { get, ref } from "firebase/database";
+import { get, onValue, ref } from "firebase/database";
 
 import HostView from "./components/HostView";
 import JoinView from "./components/JoinView";
@@ -173,12 +173,14 @@ const changeAppLanguage = (language: string) => {
     setStatus("connecting");
 
     connectBackend()
-      .then((b) => {
-        if (!alive) return;
+  .then((b) => {
+    if (!alive) return;
 
-        setBackend(b);
-        setStatus("online");
-      })
+    setBackend(b);
+
+    // Esperar a que Firebase confirme la conexión real.
+    setStatus("connecting");
+  })
       .catch(() => {
         if (!alive) return;
 
@@ -189,6 +191,30 @@ const changeAppLanguage = (language: string) => {
       alive = false;
     };
   }, [attempt]);
+
+  // Detectar la conexión real con Firebase Realtime Database.
+useEffect(() => {
+  if (!backend) return;
+
+  const connectionRef = ref(backend.db, ".info/connected");
+
+  const unsubscribe = onValue(
+    connectionRef,
+    (snapshot) => {
+      const connected = snapshot.val() === true;
+
+      setStatus(connected ? "online" : "error");
+    },
+    (error) => {
+      console.warn("Error al comprobar la conexión:", error);
+      setStatus("error");
+    }
+  );
+
+  return () => {
+    unsubscribe();
+  };
+}, [backend]);
 
   // Guardar automáticamente el borrador.
   useEffect(() => {
