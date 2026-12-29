@@ -62,7 +62,7 @@ export default function HostView({
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const [mode, setMode] = useState<Meta["mode"]>("individual");
-  const [advance, setAdvance] = useState<Meta["advance"]>("manual");
+  const [advance, setAdvance] = useState<Meta["advance"]>("auto");
   const [scoring, setScoring] = useState<Meta["scoring"]>("speed");
   const [creating, setCreating] = useState(false);
   const [editLang, setEditLang] = useState("ES");
