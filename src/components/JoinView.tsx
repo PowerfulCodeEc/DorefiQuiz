@@ -210,11 +210,13 @@ export default function JoinView({
   <QrScanner
     lang={lang}
     onScan={(scannedCode) => {
-      setCode(scannedCode);
-      setScannerOpen(false);
+  setCode(scannedCode);
+  setScannerOpen(false);
 
-      document.getElementById("pname")?.focus();
-    }}
+  window.setTimeout(() => {
+    document.getElementById("pname")?.focus();
+  }, 150);
+}}
     onClose={() => setScannerOpen(false)}
   />
 )}
