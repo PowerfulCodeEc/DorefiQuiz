@@ -7,6 +7,8 @@ import { strings } from "../lib/i18n";
 import { music } from "../lib/music";
 import type { Meta, Session } from "../lib/room";
 import { Btn, Card, inputCls } from "./ui";
+import { QrCode } from "lucide-react";
+import QrScanner from "./QrScanner";
 
 const LANGS = [
   { id: "en", label: "English"},
@@ -32,6 +34,7 @@ export default function JoinView({
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState(() => localStorage.getItem("tq-name") || "");
   const [busy, setBusy] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [error, setError] = useState("");
   const t = strings(lang);
 
@@ -133,6 +136,20 @@ export default function JoinView({
             </div>
           </div>
 
+          <button
+  type="button"
+  onClick={() => setScannerOpen(true)}
+  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-violet-200 bg-violet-50 px-4 py-3 font-bold text-violet-700 transition hover:bg-violet-100"
+>
+  <QrCode size={20} />
+
+  {lang === "en"
+    ? "Scan QR code"
+    : lang === "nl"
+      ? "QR-code scannen"
+      : "Escanear código QR"}
+</button>
+
           <div>
             <label htmlFor="pname" className="mb-1.5 block text-[13px] font-semibold text-slate-700">
               {t.name}
@@ -189,6 +206,18 @@ export default function JoinView({
           </button>
         </p>
       </Card>
+      {scannerOpen && (
+  <QrScanner
+    lang={lang}
+    onScan={(scannedCode) => {
+      setCode(scannedCode);
+      setScannerOpen(false);
+
+      document.getElementById("pname")?.focus();
+    }}
+    onClose={() => setScannerOpen(false)}
+  />
+)}
     </div>
   );
 }
