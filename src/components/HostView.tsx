@@ -52,11 +52,13 @@ export default function HostView({
   draft,
   setDraft,
   onCreated,
+  isOnline,
 }: {
   backend: Backend | null;
   draft: QuizDraft;
   setDraft: (d: QuizDraft | ((p: QuizDraft) => QuizDraft)) => void;
   onCreated: (s: Session) => void;
+  isOnline: boolean;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
@@ -104,7 +106,9 @@ export default function HostView({
 
   async function create() {
     music.unlock();
-    if (!backend) return flash("Sin conexión con el servidor todavía.", true);
+    if (!backend || !isOnline) {
+      return flash("No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.", true);
+    }
     if (!validation.ok || !validation.data) return;
     setCreating(true);
     try {
@@ -146,7 +150,7 @@ export default function HostView({
     { ok: !!draft.title.trim(), label: "Título del cuestionario" },
     { ok: draft.questions.length > 0, label: "Al menos 1 pregunta" },
     { ok: draft.questions.length > 0 && completeCount === draft.questions.length && !langErr, label: "Preguntas completas en ES" },
-    { ok: !!backend, label: "Conectado al servidor" },
+    { ok: isOnline, label: "Conectado al servidor" },
   ];
 
   return (
@@ -406,7 +410,7 @@ export default function HostView({
             </ul>
           )}
 
-          <Btn variant="success" size="lg" className="mt-5 w-full" disabled={!validation.ok || !backend || creating} onClick={create}>
+          <Btn variant="success" size="lg" className="mt-5 w-full" disabled={!validation.ok || !isOnline || creating} onClick={create}>
             {creating ? <Loader2 className="animate-spin" /> : <Rocket size={20} />}
             Crear sala
           </Btn>

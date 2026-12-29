@@ -698,6 +698,7 @@ return (
               draft={draft}
               setDraft={setDraft}
               onCreated={enter}
+              isOnline={status === "online" && navigator.onLine}
             />
           </>
         )}
