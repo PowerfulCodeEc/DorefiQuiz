@@ -283,6 +283,10 @@ export function QuestionStage({
   const correct = myChoice === q.correct;
   const pts = mine && correct ? (room.meta.scoring === "flat" ? 1000 : Math.round(500 + 500 * Math.max(0, 1 - mine.elapsed / (q.time * 1000)))) : 0;
   const explanation = showText(q, "explanation", lang);
+
+  // Puntuación acumulada del participante actual.
+const myPlayer = ranked.find((player) => player.id === uid);
+const myTotalPoints = myPlayer?.score ?? 0;
   // Clasificación exclusiva de la pregunta actual.
 const currentRanking = questionRanking(room, index);
 
@@ -319,7 +323,28 @@ const questionWinners = currentRanking.filter(
           </button>
         </div>
       )}
+      {/* Puntuación acumulada privada en la interfaz del participante */}
+{!isHost && (
+  <div className="glass flex items-center justify-between gap-4 rounded-2xl px-5 py-4">
+    <div>
+      <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">
+        {lang === "en"
+          ? "My total points"
+          : lang === "nl"
+            ? "Mijn totale punten"
+            : "Mis puntos acumulados"}
+      </p>
 
+      <p className="mt-1 text-3xl font-black tabular-nums text-amber-300">
+        {myTotalPoints.toLocaleString()}
+      </p>
+    </div>
+
+    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-400/15">
+      <Zap size={26} className="text-amber-300" />
+    </div>
+  </div>
+)}
       {/* resultado jugador */}
       {reveal && !isHost && (
         <div
