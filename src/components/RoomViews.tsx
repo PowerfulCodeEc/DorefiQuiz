@@ -553,19 +553,20 @@ export function Finished({
 
   const confetti = Array.from({ length: 28 });
 
-  // Secuencia automática de revelación.
-  useEffect(() => {
-    const timers = [
-      window.setTimeout(() => setStage(1), 2000),
-      window.setTimeout(() => setStage(2), 5000),
-      window.setTimeout(() => setStage(3), 8000),
-      window.setTimeout(() => setStage(4), 12000),
-    ];
+// Revelación rápida y emocionante: 6 segundos.
+useEffect(() => {
+  const timers = [
+    window.setTimeout(() => setStage(1), 1000),
+    window.setTimeout(() => setStage(2), 2500),
+    window.setTimeout(() => setStage(3), 4000),
+    window.setTimeout(() => setStage(4), 6000),
+  ];
 
-    return () => {
-      timers.forEach(window.clearTimeout);
-    };
-  }, []);
+  return () => {
+    timers.forEach(window.clearTimeout);
+  };
+}, []);
+
 
   const messages = {
     es: {
