@@ -52,6 +52,43 @@ export function sortedPlayers(room: RoomData) {
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 }
 
+/**
+ * Clasificación individual de una pregunta.
+ *
+ * No utiliza las puntuaciones acumuladas.
+ * Calcula los puntos obtenidos únicamente
+ * en la pregunta indicada.
+ */
+export function questionRanking(
+  room: RoomData,
+  index: number
+) {
+  const question = room.quiz.questions[index];
+
+  if (!question) return [];
+
+  const answers = getAnswers(room, index);
+
+  return Object.entries(room.players || {})
+    .map(([id, player]) => {
+      const answer = answers[id];
+
+      return {
+        id,
+        name: player.name,
+        score: answer
+          ? points(room.meta, question, answer)
+          : 0,
+      };
+    })
+    .filter((player) => player.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.name.localeCompare(b.name)
+    );
+}
+
 export interface Session {
   code: string;
   host: boolean;

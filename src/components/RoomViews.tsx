@@ -4,7 +4,13 @@ import { Check, Copy, Crown, Download, Flag, Link2, Play, SkipForward, Users, X,
 import { useState, type ReactNode } from "react";
 import type { Strings } from "../lib/i18n";
 import { LETTERS, type Letter, type Question } from "../lib/quiz";
-import { showText, type Answer, type Meta, type RoomData } from "../lib/room";
+import {
+  showText,
+  questionRanking,
+  type Answer,
+  type Meta,
+  type RoomData,
+} from "../lib/room";
 import { COLORS, SHAPES } from "./QuestionEditor";
 import { Equalizer } from "./ui";
 
@@ -277,7 +283,16 @@ export function QuestionStage({
   const correct = myChoice === q.correct;
   const pts = mine && correct ? (room.meta.scoring === "flat" ? 1000 : Math.round(500 + 500 * Math.max(0, 1 - mine.elapsed / (q.time * 1000)))) : 0;
   const explanation = showText(q, "explanation", lang);
-  const myRank = ranked.findIndex((p) => p.id === uid);
+  // Clasificación exclusiva de la pregunta actual.
+const currentRanking = questionRanking(room, index);
+
+// Mayor puntuación obtenida en esta pregunta.
+const highestScore = currentRanking[0]?.score ?? 0;
+
+// Participantes empatados en el primer lugar.
+const questionWinners = currentRanking.filter(
+  (player) => player.score === highestScore
+);
 
   return (
     <div className="fade-up mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 py-2">
@@ -388,12 +403,48 @@ export function QuestionStage({
             </p>
             {explanation && <p className="mt-3 border-t border-white/10 pt-3 text-[15px] text-indigo-100">{explanation}</p>}
           </div>
-          <div className="glass rounded-2xl p-4">
-            <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-fuchsia-300">
-              <Crown size={14} /> Top 5 {myRank > 4 && !isHost ? `· ${t.yourRank} #${myRank + 1}` : ""}
+          <div className="glass rounded-2xl p-5">
+  <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-fuchsia-300">
+    <Crown size={16} />
+    Ganador de esta pregunta
+  </p>
+
+  {questionWinners.length > 0 ? (
+    <div className="space-y-3">
+      {questionWinners.map((winner) => (
+        <div
+          key={winner.id}
+          className="pop-in flex items-center gap-3 rounded-xl bg-amber-400/15 p-3 ring-1 ring-amber-300/30"
+        >
+          <Avatar name={winner.name} size={44} />
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-lg font-extrabold text-white">
+              {winner.name}
             </p>
-            <Leaderboard ranked={ranked.slice(0, 5)} uid={uid} compact t={t} />
+
+            <p className="text-sm text-amber-200">
+              {winner.score.toLocaleString()} puntos
+            </p>
           </div>
+
+          <Crown
+            size={25}
+            className="shrink-0 text-amber-300"
+          />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="py-4 text-center text-sm text-indigo-200">
+      Nadie respondió correctamente esta pregunta.
+    </p>
+  )}
+
+  <p className="mt-4 border-t border-white/10 pt-3 text-center text-xs text-indigo-300">
+    La clasificación general se revelará al finalizar.
+  </p>
+</div>
         </div>
       )}
 
