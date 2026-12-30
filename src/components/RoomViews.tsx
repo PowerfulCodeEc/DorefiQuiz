@@ -1,7 +1,7 @@
 import { QRCodeSVG } from "qrcode.react";
 import clsx from "clsx";
 import { Check, Copy, Crown, Download, Flag, Link2, Play, SkipForward, Users, X, Zap } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Strings } from "../lib/i18n";
 import { LETTERS, type Letter, type Question } from "../lib/quiz";
 import {
@@ -522,7 +522,10 @@ export function Leaderboard({ ranked, uid, compact = false, t }: { ranked: Ranke
   );
 }
 
-/* --------------------------------------------------------------- FINAL */
+/* ---------------------------------------------------------------
+   FINAL: REVELACIÓN SORPRESA
+---------------------------------------------------------------- */
+
 export function Finished({
   ranked,
   uid,
@@ -540,92 +543,268 @@ export function Finished({
   onExportPdf: () => void;
   onLeave: () => void;
 }) {
+  const [stage, setStage] = useState(0);
+
   const top = ranked.slice(0, 3);
-  const order = [1, 0, 2].filter((i) => top[i]);
-  const heights = ["h-44 sm:h-56", "h-32 sm:h-40", "h-24 sm:h-28"];
-  const myRank = ranked.findIndex((p) => p.id === uid);
+
+  const myRank = ranked.findIndex(
+    (player) => player.id === uid
+  );
+
   const confetti = Array.from({ length: 28 });
 
+  // Secuencia automática de revelación.
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => setStage(1), 2000),
+      window.setTimeout(() => setStage(2), 5000),
+      window.setTimeout(() => setStage(3), 8000),
+      window.setTimeout(() => setStage(4), 12000),
+    ];
+
+    return () => {
+      timers.forEach(window.clearTimeout);
+    };
+  }, []);
+
+  const messages = {
+    es: {
+      suspense: "¡Llegó el momento de conocer a los ganadores!",
+      third: "¡Tercer lugar!",
+      second: "¡Segundo lugar!",
+      first: "¡Tenemos un campeón!",
+      complete: "Clasificación final",
+      congratulations: "¡Felicitaciones a todos los participantes!",
+      waiting: "Preparando la clasificación final...",
+    },
+    en: {
+      suspense: "It's time to reveal the winners!",
+      third: "Third place!",
+      second: "Second place!",
+      first: "We have a champion!",
+      complete: "Final leaderboard",
+      congratulations: "Congratulations to all participants!",
+      waiting: "Preparing the final leaderboard...",
+    },
+    nl: {
+      suspense: "Tijd om de winnaars bekend te maken!",
+      third: "Derde plaats!",
+      second: "Tweede plaats!",
+      first: "We hebben een kampioen!",
+      complete: "Eindklassement",
+      congratulations: "Gefeliciteerd aan alle deelnemers!",
+      waiting: "Het eindklassement wordt voorbereid...",
+    },
+  };
+
+  // Se utilizará el idioma del sistema de traducciones.
+  // Por ahora conservamos el español como idioma de esta animación.
+  const m = messages.es;
+
+  const visiblePositions = [
+    { index: 2, stage: 1 },
+    { index: 1, stage: 2 },
+    { index: 0, stage: 3 },
+  ].filter(
+    (position) =>
+      stage >= position.stage &&
+      top[position.index]
+  );
+
+  const heights = [
+    "h-44 sm:h-56",
+    "h-32 sm:h-40",
+    "h-24 sm:h-28",
+  ];
+
   return (
-    <div className="fade-up relative mx-auto flex w-full max-w-3xl flex-1 flex-col items-center py-4 text-center">
-      <div className="pointer-events-none absolute inset-x-0 -top-4 h-full overflow-hidden" aria-hidden>
-        {confetti.map((_, i) => (
-          <span
-            key={i}
-            className="absolute -top-6 block h-3 w-2 rounded-sm"
-            style={{
-              left: `${(i * 37) % 100}%`,
-              background: AVATARS[i % AVATARS.length],
-              animation: `confetti ${3.5 + (i % 5)}s linear ${(i % 7) * 0.35}s infinite`,
-            }}
-          />
-        ))}
-      </div>
-      <div className="float text-6xl">🏆</div>
-      <h1 className="neon-text mt-2 text-4xl font-black sm:text-5xl">{t.finished}</h1>
-      {!isHost && myRank >= 0 && (
-        <p className="mt-2 text-lg font-semibold text-amber-200">
-          {t.yourRank}: #{myRank + 1} · {ranked[myRank].score.toLocaleString()} {t.points}
-        </p>
+    <div className="fade-up relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center py-6 text-center">
+
+      {/* Confeti al revelar el campeón */}
+      {stage >= 3 && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden"
+          aria-hidden="true"
+        >
+          {confetti.map((_, i) => (
+            <span
+              key={i}
+              className="absolute -top-6 block h-3 w-2 rounded-sm"
+              style={{
+                left: `${(i * 37) % 100}%`,
+                background: AVATARS[i % AVATARS.length],
+                animation: `confetti ${
+                  3.5 + (i % 5)
+                }s linear ${
+                  (i % 7) * 0.35
+                }s infinite`,
+              }}
+            />
+          ))}
+        </div>
       )}
 
-      <div className="mt-8 flex w-full items-end justify-center gap-3 sm:gap-5">
-        {order.map((i) => {
-          const p = top[i];
+      {/* Título */}
+      <div className="relative z-10">
+        <div className="float text-6xl">
+          {stage >= 3 ? "🏆" : "✨"}
+        </div>
+
+        <h1 className="neon-text mt-4 text-3xl font-black sm:text-5xl">
+          {stage === 0
+            ? m.suspense
+            : stage === 1
+              ? m.third
+              : stage === 2
+                ? m.second
+                : stage === 3
+                  ? m.first
+                  : m.congratulations}
+        </h1>
+      </div>
+
+      {/* Podio progresivo */}
+      <div className="relative z-10 mt-10 flex w-full items-end justify-center gap-3 sm:gap-5">
+
+        {[1, 0, 2].map((i) => {
+          const player = top[i];
+
+          if (!player) {
+            return (
+              <div
+                key={i}
+                className="w-1/3 max-w-[200px]"
+              />
+            );
+          }
+
+          const visible = visiblePositions.some(
+            (position) => position.index === i
+          );
+
           return (
-            <div key={p.id} className="flex w-1/3 max-w-[200px] flex-col items-center">
-              <div className="pop-in mb-2 flex flex-col items-center" style={{ animationDelay: `${0.5 + (2 - i) * 0.35}s` }}>
-                {i === 0 && <Crown className="mb-1 text-amber-300" size={30} fill="currentColor" />}
-                <Avatar name={p.name} size={i === 0 ? 64 : 52} />
-                <p className="mt-2 max-w-full truncate text-base font-extrabold sm:text-lg">{p.name}</p>
-                <p className="text-sm font-bold text-amber-200">{p.score.toLocaleString()}</p>
-              </div>
+            <div
+              key={player.id}
+              className="flex w-1/3 max-w-[200px] flex-col items-center"
+            >
+              {visible ? (
+                <div className="pop-in mb-3 flex flex-col items-center">
+                  {i === 0 && (
+                    <Crown
+                      className="mb-2 text-amber-300"
+                      size={34}
+                      fill="currentColor"
+                    />
+                  )}
+
+                  <Avatar
+                    name={player.name}
+                    size={i === 0 ? 64 : 52}
+                  />
+
+                  <p className="mt-3 max-w-full truncate text-base font-extrabold sm:text-lg">
+                    {player.name}
+                  </p>
+
+                  <p className="text-sm font-bold text-amber-200">
+                    {player.score.toLocaleString()} {t.points}
+                  </p>
+                </div>
+              ) : (
+                <div className="mb-3 flex h-28 items-center justify-center">
+                  <span className="text-4xl font-black text-white/30">
+                    ?
+                  </span>
+                </div>
+              )}
+
               <div
                 className={clsx(
-                  "bar-grow grid w-full place-items-start rounded-t-2xl pt-3 text-4xl font-black",
+                  "grid w-full place-items-start rounded-t-2xl pt-3 text-4xl font-black transition-all duration-700",
                   heights[i],
-                  i === 0 ? "bg-gradient-to-b from-amber-300 to-amber-500 text-amber-900" : i === 1 ? "bg-gradient-to-b from-slate-200 to-slate-400 text-slate-700" : "bg-gradient-to-b from-orange-300 to-orange-600 text-orange-950"
+                  visible
+                    ? i === 0
+                      ? "bg-gradient-to-b from-amber-300 to-amber-500 text-amber-900"
+                      : i === 1
+                        ? "bg-gradient-to-b from-slate-200 to-slate-400 text-slate-700"
+                        : "bg-gradient-to-b from-orange-300 to-orange-600 text-orange-950"
+                    : "bg-white/10 text-white/30"
                 )}
-                style={{ animationDelay: `${(2 - i) * 0.35}s` }}
               >
-                <span className="mx-auto">{i + 1}</span>
+                <span className="mx-auto">
+                  {visible ? i + 1 : "?"}
+                </span>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="glass mt-8 w-full rounded-3xl p-4 text-left sm:p-5">
-        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-fuchsia-300">{t.rank}</p>
-        <Leaderboard ranked={ranked} uid={uid} t={t} />
-      </div>
+      {/* Clasificación completa después del podio */}
+      {stage >= 4 ? (
+        <div className="pop-in relative z-10 mt-8 w-full">
+          <div className="glass rounded-3xl p-4 text-left sm:p-6">
 
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-  {isHost && (
-    <button
-      onClick={onExport}
-      className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-white/15 hover:shadow-xl active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
-    >
-      <Download size={18} />
-      Exportar CSV
-    </button>
-  )}
+            <h2 className="mb-5 text-center text-xl font-black text-fuchsia-200">
+              {m.complete}
+            </h2>
 
-  <button
-    onClick={onExportPdf}
-    className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-white/15 hover:shadow-xl active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
-  >
-    <Download size={18} />
-    {isHost ? "Descargar guía de estudio PDF" : "Descargar mi repaso PDF"}
-  </button>
+            <Leaderboard
+              ranked={ranked}
+              uid={uid}
+              t={t}
+            />
+          </div>
 
-  <button
-    onClick={onLeave}
-    className="rounded-xl bg-white px-6 py-3 font-extrabold text-violet-900 transition hover:scale-105"
-  >
-    {t.leave}
-  </button>
-</div>
+          {!isHost && myRank >= 0 && (
+            <p className="mt-5 text-lg font-bold text-amber-200">
+              {t.yourRank}: #{myRank + 1} ·{" "}
+              {ranked[myRank].score.toLocaleString()}{" "}
+              {t.points}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="relative z-10 mt-6 text-sm font-semibold text-indigo-200">
+          {m.waiting}
+        </p>
+      )}
+
+      {/* Exportaciones y cierre */}
+      {stage >= 4 && (
+        <div className="relative z-10 mt-8 flex flex-wrap justify-center gap-3">
+
+          {isHost && (
+            <button
+              type="button"
+              onClick={onExport}
+              className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold transition hover:bg-white/15"
+            >
+              <Download size={18} />
+              Exportar CSV
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onExportPdf}
+            className="glass flex items-center gap-2 rounded-xl px-5 py-3 font-bold transition hover:bg-white/15"
+          >
+            <Download size={18} />
+            {isHost
+              ? "Descargar guía de estudio PDF"
+              : "Descargar mi repaso PDF"}
+          </button>
+
+          <button
+            type="button"
+            onClick={onLeave}
+            className="rounded-xl bg-white px-6 py-3 font-extrabold text-violet-900 transition hover:scale-105"
+          >
+            {t.leave}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
