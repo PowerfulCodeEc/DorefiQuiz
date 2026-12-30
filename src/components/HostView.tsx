@@ -368,10 +368,11 @@ export default function HostView({
                 value={advance}
                 onChange={setAdvance}
                 options={[
-                  { v: "manual", label: "Manual", sub: "Tú pulsas siguiente" },
                   { v: "auto", label: "Automático", sub: "Sigue a los 10 s" },
+                  { v: "manual", label: "Manual", sub: "Tú pulsas siguiente" },
                 ]}
               />
+
             </div>
             <div>
               <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Puntuación</span>
