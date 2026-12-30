@@ -32,6 +32,7 @@ import type { Session } from "./lib/room";
 const DRAFT_KEY = "teamquiz-draft-v2";
 const SESSION_KEY = "tq-session";
 const HOST_RECOVERY_KEY = "dorefiquiz-host-recovery";
+const PLAYER_RECOVERY_KEY = "dorefiquiz-player-recovery";
 
 type RecoveryStatus =
   | "checking"
@@ -106,6 +107,32 @@ function loadHostRecovery(): RecoveryReference | null {
         code: data.code,
         host: true,
       };
+    }
+  } catch {
+    // Referencia inválida.
+  }
+
+  return null;
+}
+
+// Recuperar la referencia de un participante.
+function loadPlayerRecovery(): Session | null {
+  try {
+    const raw = localStorage.getItem(PLAYER_RECOVERY_KEY);
+
+    if (!raw) return null;
+
+    const data = JSON.parse(raw) as Session;
+
+    if (
+      data.host === false &&
+      typeof data.code === "string" &&
+      /^\d{6}$/.test(data.code) &&
+      typeof data.name === "string" &&
+      data.name.trim().length > 0 &&
+      typeof data.lang === "string"
+    ) {
+      return data;
     }
   } catch {
     // Referencia inválida.
@@ -230,12 +257,21 @@ useEffect(() => {
 
   // Entrar a una sala.
   const enter = (s: Session) => {
-    sessionStorage.setItem(
-      SESSION_KEY,
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify(s)
+  );
+
+  if (!s.host) {
+    localStorage.setItem(
+      PLAYER_RECOVERY_KEY,
       JSON.stringify(s)
     );
+  } else {
+    localStorage.removeItem(PLAYER_RECOVERY_KEY);
+  }
 
-    if (s.host) {
+  if (s.host) {
       const reference: RecoveryReference = {
         code: s.code,
         host: true,
@@ -255,42 +291,49 @@ useEffect(() => {
   };
 
   // Salir de la sesión actual.
-  const leave = () => {
-    sessionStorage.removeItem(SESSION_KEY);
+const leave = () => {
+  sessionStorage.removeItem(SESSION_KEY);
 
-    setSession(null);
+  // No intentar recuperar una partida que el participante abandonó.
+  localStorage.removeItem(PLAYER_RECOVERY_KEY);
 
-    history.replaceState(
-      null,
-      "",
-      location.pathname
-    );
+  setSession(null);
 
-    setView("join");
-  };
+  history.replaceState(
+    null,
+    "",
+    location.pathname
+  );
+
+  setView("join");
+};
 
   // Cerrar definitivamente la sala.
-  const closedRoom = () => {
-    localStorage.removeItem(
-      HOST_RECOVERY_KEY
-    );
+const closedRoom = () => {
+  // Eliminar la referencia de recuperación del organizador.
+  localStorage.removeItem(HOST_RECOVERY_KEY);
 
-    sessionStorage.removeItem(
-      SESSION_KEY
-    );
+  // Eliminar cualquier referencia de participante.
+  localStorage.removeItem(PLAYER_RECOVERY_KEY);
 
-    setRecovery(null);
-    setRecoveryStatus("none");
-    setSession(null);
+  // Eliminar la sesión temporal.
+  sessionStorage.removeItem(SESSION_KEY);
 
-    history.replaceState(
-      null,
-      "",
-      location.pathname
-    );
+  // Limpiar los estados de recuperación.
+  setRecovery(null);
+  setRecoveryStatus("none");
+  setSession(null);
 
-    setView("join");
-  };
+  // Quitar el código de sala de la dirección.
+  history.replaceState(
+    null,
+    "",
+    location.pathname
+  );
+
+  // Regresar a la pantalla principal.
+  setView("join");
+};
 
   // Recuperar una partida existente.
   useEffect(() => {
@@ -303,6 +346,7 @@ useEffect(() => {
 
       const savedSession = loadSession();
       const savedHost = loadHostRecovery();
+      const savedPlayer = loadPlayerRecovery();
 
       // Un enlace QR tiene prioridad para los participantes.
       if (initialCode) {
@@ -320,13 +364,53 @@ useEffect(() => {
           : "");
 
       if (!code) {
-        if (savedSession && !savedSession.host) {
-          setSession(savedSession);
-        }
+  const player =
+    savedPlayer ||
+    (savedSession && !savedSession.host
+      ? savedSession
+      : null);
 
-        setRecoveryStatus("none");
-        return;
+  if (player) {
+    try {
+      // Comprobar que la sala todavía existe.
+      const roomSnapshot = await get(
+        ref(backend.db, `rooms/${player.code}`)
+      );
+
+      if (!active) return;
+
+      // Comprobar que el participante sigue registrado.
+      const registered = roomSnapshot
+        .child("players")
+        .child(backend.uid)
+        .exists();
+
+      if (roomSnapshot.exists() && registered) {
+        enter(player);
+      } else {
+        localStorage.removeItem(PLAYER_RECOVERY_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+
+        setSession(null);
+        setRecoveryMessage(
+          "Tu partida anterior ya no está disponible. Puedes participar en otra sala."
+        );
+        setRecoveryStatus("missing");
       }
+    } catch {
+      if (!active) return;
+
+      setRecoveryMessage(
+        "No pudimos comprobar tu partida. Revisa tu conexión e inténtalo nuevamente."
+      );
+      setRecoveryStatus("error");
+    }
+  } else {
+    setRecoveryStatus("none");
+  }
+
+  return;
+}
 
       setRecoveryStatus("checking");
       setRecoveryMessage("");
