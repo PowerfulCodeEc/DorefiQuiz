@@ -1,6 +1,13 @@
 import clsx from "clsx";
 import { Music2, VolumeX } from "lucide-react";
-import { useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from "react";
 import { music } from "../lib/music";
 
 export function Logo({ dark = false, size = "md" }: { dark?: boolean; size?: "md" | "lg" }) {
@@ -107,6 +114,35 @@ export function MusicControl({
   useMusic();
 
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Cerrar el panel al hacer clic fuera o presionar Escape.
+useEffect(() => {
+  if (!open) return;
+
+  const handlePointerDown = (event: PointerEvent) => {
+    if (
+      panelRef.current &&
+      !panelRef.current.contains(event.target as Node)
+    ) {
+      setOpen(false);
+    }
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  document.addEventListener("pointerdown", handlePointerDown);
+  document.addEventListener("keydown", handleKeyDown);
+
+  return () => {
+    document.removeEventListener("pointerdown", handlePointerDown);
+    document.removeEventListener("keydown", handleKeyDown);
+  };
+}, [open]);
 
   const musicEnabled = music.musicEnabled;
   const sfxEnabled = music.sfxEnabled;
@@ -146,7 +182,7 @@ export function MusicControl({
   };
 
   return (
-    <div className="relative">
+  <div ref={panelRef} className="relative">
       {/* Botón principal */}
       <button
         type="button"
