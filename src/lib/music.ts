@@ -342,6 +342,30 @@ class MusicEngine {
   private _musicEnabled = true;
   private _sfxEnabled = true;
 
+  // Volúmenes independientes de música y efectos.
+private _musicVolume = this.readVolume(
+  "dorefiquiz-music-volume",
+  0.5
+);
+
+private _sfxVolume = this.readVolume(
+  "dorefiquiz-sfx-volume",
+  0.8
+);
+
+// Leer una preferencia guardada de forma segura.
+private readVolume(key: string, defaultValue: number): number {
+  const saved = localStorage.getItem(key);
+
+  if (saved === null) return defaultValue;
+
+  const value = Number(saved);
+
+  if (!Number.isFinite(value)) return defaultValue;
+
+  return Math.max(0, Math.min(1, value));
+}
+
   private listeners = new Set<() => void>();
 
   get muted() {
@@ -359,6 +383,14 @@ class MusicEngine {
   get sfxEnabled() {
     return this._sfxEnabled;
   }
+
+  get musicVolume() {
+  return this._musicVolume;
+}
+
+get sfxVolume() {
+  return this._sfxVolume;
+}
 
   subscribe(fn: () => void) {
     this.listeners.add(fn);
@@ -446,22 +478,28 @@ class MusicEngine {
   }
 
   private applyAudioPreferences() {
-    if (!this.ctx) return;
+  if (!this.ctx) return;
 
-    const now = this.ctx.currentTime;
+  const now = this.ctx.currentTime;
 
-    this.musicBus.gain.setTargetAtTime(
-      this._musicEnabled ? 0.45 : 0,
-      now,
-      0.05
-    );
+  // Música: interruptor y volumen independientes.
+  this.musicBus.gain.setTargetAtTime(
+    this._musicEnabled
+      ? 0.45 * this._musicVolume
+      : 0,
+    now,
+    0.05
+  );
 
-    this.sfxBus.gain.setTargetAtTime(
-      this._sfxEnabled ? 0.8 : 0,
-      now,
-      0.05
-    );
-  }
+  // Efectos: interruptor y volumen independientes.
+  this.sfxBus.gain.setTargetAtTime(
+    this._sfxEnabled
+      ? 0.8 * this._sfxVolume
+      : 0,
+    now,
+    0.05
+  );
+}
 
   setMuted(value: boolean) {
     this._muted = value;
@@ -507,6 +545,42 @@ class MusicEngine {
     this.applyAudioPreferences();
     this.emit();
   }
+
+  // Cambiar el volumen de la música.
+setMusicVolume(value: number) {
+  if (!Number.isFinite(value)) return;
+
+  this._musicVolume = Math.max(
+    0,
+    Math.min(1, value)
+  );
+
+  localStorage.setItem(
+    "dorefiquiz-music-volume",
+    String(this._musicVolume)
+  );
+
+  this.applyAudioPreferences();
+  this.emit();
+}
+
+// Cambiar el volumen de los efectos.
+setSfxVolume(value: number) {
+  if (!Number.isFinite(value)) return;
+
+  this._sfxVolume = Math.max(
+    0,
+    Math.min(1, value)
+  );
+
+  localStorage.setItem(
+    "dorefiquiz-sfx-volume",
+    String(this._sfxVolume)
+  );
+
+  this.applyAudioPreferences();
+  this.emit();
+}
 
   /* ==========================================================
      SELECCIÓN DE PISTAS
@@ -640,9 +714,11 @@ class MusicEngine {
       this.musicBus.gain.cancelScheduledValues(now);
 
       this.musicBus.gain.setTargetAtTime(
-        this._musicEnabled ? 0.45 : 0,
-        now,
-        TRANSITION_SECONDS / 3
+      this._musicEnabled
+      ? 0.45 * this._musicVolume
+      : 0,
+      now,
+      TRANSITION_SECONDS / 3
       );
 
       this.startLoop();

@@ -80,11 +80,20 @@ export function Card({ children, className }: { children: ReactNode; className?:
 
 /* ----- Estado reactivo del motor de audio ----- */
 
+/* ----- Estado reactivo del motor de audio ----- */
+
 export function useMusic() {
   return useSyncExternalStore(
     (callback) => music.subscribe(callback),
     () =>
-      `${music.muted}|${music.volume}|${music.musicEnabled}|${music.sfxEnabled}`
+      [
+        music.muted,
+        music.volume,
+        music.musicEnabled,
+        music.sfxEnabled,
+        music.musicVolume,
+        music.sfxVolume,
+      ].join("|")
   );
 }
 
@@ -102,7 +111,9 @@ export function MusicControl({
   const musicEnabled = music.musicEnabled;
   const sfxEnabled = music.sfxEnabled;
   const muted = music.muted;
-  const volume = music.volume;
+
+  const musicVolume = music.musicVolume;
+  const sfxVolume = music.sfxVolume;
 
   const preferenceKey = isHost
     ? "dorefiquiz-host-music"
@@ -119,11 +130,6 @@ export function MusicControl({
       preferenceKey,
       enabled ? "1" : "0"
     );
-
-    // Si el usuario activa la música, quitar el silencio general.
-    if (enabled && muted) {
-      music.setMuted(false);
-    }
   };
 
   const toggleEffects = () => {
@@ -137,10 +143,6 @@ export function MusicControl({
       "dorefiquiz-sfx-enabled",
       enabled ? "1" : "0"
     );
-
-    if (enabled && muted) {
-      music.setMuted(false);
-    }
   };
 
   return (
@@ -157,9 +159,15 @@ export function MusicControl({
         className="glass flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white transition hover:bg-white/15"
       >
         {musicEnabled && !muted ? (
-          <Music2 size={18} className="text-fuchsia-300" />
+          <Music2
+            size={18}
+            className="text-fuchsia-300"
+          />
         ) : (
-          <VolumeX size={18} className="text-indigo-200" />
+          <VolumeX
+            size={18}
+            className="text-indigo-200"
+          />
         )}
 
         {musicEnabled && !muted && <Equalizer />}
@@ -168,17 +176,17 @@ export function MusicControl({
       {/* Panel de configuración */}
       {open && (
         <div
-          className="glass absolute right-0 top-12 z-50 w-64 rounded-2xl p-4 text-white shadow-2xl"
+          className="glass absolute right-0 top-12 z-50 w-72 rounded-2xl p-4 text-white shadow-2xl"
           style={{
             background: "rgba(20,12,60,0.96)",
           }}
         >
-          <h3 className="mb-4 text-sm font-extrabold">
+          <h3 className="mb-5 text-sm font-extrabold">
             Configuración de audio
           </h3>
 
           {/* Música de fondo */}
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="mb-5 flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold">
                 Música de fondo
@@ -195,6 +203,7 @@ export function MusicControl({
               type="button"
               role="switch"
               aria-checked={musicEnabled}
+              aria-label="Activar música de fondo"
               onClick={toggleMusic}
               className={clsx(
                 "relative h-7 w-12 shrink-0 rounded-full transition-colors",
@@ -202,7 +211,6 @@ export function MusicControl({
                   ? "bg-emerald-500"
                   : "bg-slate-500"
               )}
-              aria-label="Activar música de fondo"
             >
               <span
                 className={clsx(
@@ -216,7 +224,7 @@ export function MusicControl({
           </div>
 
           {/* Efectos de sonido */}
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="mb-5 flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold">
                 Efectos de sonido
@@ -233,6 +241,7 @@ export function MusicControl({
               type="button"
               role="switch"
               aria-checked={sfxEnabled}
+              aria-label="Activar efectos de sonido"
               onClick={toggleEffects}
               className={clsx(
                 "relative h-7 w-12 shrink-0 rounded-full transition-colors",
@@ -240,7 +249,6 @@ export function MusicControl({
                   ? "bg-emerald-500"
                   : "bg-slate-500"
               )}
-              aria-label="Activar efectos de sonido"
             >
               <span
                 className={clsx(
@@ -253,52 +261,83 @@ export function MusicControl({
             </button>
           </div>
 
-          {/* Volumen general */}
-          <div className="border-t border-white/10 pt-4">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-bold">
-                Volumen
-              </span>
+          {/* Volúmenes independientes */}
+          <div className="space-y-5 border-t border-white/10 pt-4">
 
-              <span className="text-sm font-bold text-fuchsia-300">
-                {muted ? 0 : Math.round(volume * 100)}%
-              </span>
-            </div>
+            {/* Volumen de música */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="dorefiquiz-music-volume"
+                  className="text-sm font-bold"
+                >
+                  Volumen de música
+                </label>
 
-            <div className="flex items-center gap-3">
-              <Volume2
-                size={18}
-                className="shrink-0 text-indigo-200"
-              />
+                <span className="text-sm font-bold text-fuchsia-300">
+                  {Math.round(musicVolume * 100)}%
+                </span>
+              </div>
 
               <input
+                id="dorefiquiz-music-volume"
                 className="vol w-full"
                 type="range"
                 min={0}
                 max={1}
                 step={0.05}
-                value={muted ? 0 : volume}
+                value={musicVolume}
                 onChange={(event) => {
                   music.unlock();
-
-                  const value = Number(event.target.value);
-
-                  music.setVolume(value);
-
-                  if (value > 0 && music.muted) {
-                    music.setMuted(false);
-                  }
+                  music.setMusicVolume(
+                    Number(event.target.value)
+                  );
                 }}
-                aria-label="Volumen general"
+              />
+            </div>
+
+            {/* Volumen de efectos */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="dorefiquiz-sfx-volume"
+                  className="text-sm font-bold"
+                >
+                  Volumen de efectos
+                </label>
+
+                <span className="text-sm font-bold text-emerald-300">
+                  {Math.round(sfxVolume * 100)}%
+                </span>
+              </div>
+
+              <input
+                id="dorefiquiz-sfx-volume"
+                className="vol w-full"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={sfxVolume}
+                onChange={(event) => {
+                  music.unlock();
+                  music.setSfxVolume(
+                    Number(event.target.value)
+                  );
+                }}
               />
             </div>
           </div>
 
           {/* Información */}
-          <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-indigo-200">
+          <p className="mt-5 border-t border-white/10 pt-3 text-xs leading-relaxed text-indigo-200">
             {isHost
-              ? "La música está activada por defecto para el organizador."
-              : "Puedes activar la música si deseas escucharla durante la partida."}
+              ? "Puedes ajustar la música y los efectos de forma independiente."
+              : "La música es opcional. Puedes activarla y ajustar su volumen cuando quieras."}
+          </p>
+
+          <p className="mt-2 text-xs leading-relaxed text-indigo-300">
+            El volumen general de tu dispositivo se controla por separado.
           </p>
         </div>
       )}
