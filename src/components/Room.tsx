@@ -124,6 +124,35 @@ useEffect(() => {
   };
 }, [db, code, isHost, room !== null && room !== undefined]);
 
+// Configuración inicial de audio según el rol.
+useEffect(() => {
+  const preferenceKey = isHost
+    ? "dorefiquiz-host-music"
+    : "dorefiquiz-player-music";
+
+  const savedPreference =
+    localStorage.getItem(preferenceKey);
+
+  // Organizador: música activada por defecto.
+  // Participante: música desactivada por defecto.
+  const musicEnabled =
+    savedPreference === null
+      ? isHost
+      : savedPreference === "1";
+
+  music.setMusicEnabled(musicEnabled);
+
+  // Los efectos están activados por defecto,
+  // pero se respeta la elección guardada.
+  const savedEffects = localStorage.getItem(
+    "dorefiquiz-sfx-enabled"
+  );
+
+  music.setSfxEnabled(savedEffects !== "0");
+
+  // Música y efectos se controlan por separado.
+// No modificamos el silencio general guardado.
+}, [isHost]);
 
   // Desbloquear audio
   useEffect(() => {
@@ -329,14 +358,6 @@ useEffect(() => {
     music.unlock();
 
     if (!isHost || room?.meta.phase !== "lobby") return;
-
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch (e) {
-      console.warn("No se pudo activar pantalla completa:", e);
-    }
 
     try {
       await update(ref(db, `rooms/${code}/meta`), {
@@ -621,7 +642,7 @@ useEffect(() => {
               ))}
             </select>
 
-            <MusicControl />
+            <MusicControl isHost={isHost} />
 
             {isHost && (
               <button

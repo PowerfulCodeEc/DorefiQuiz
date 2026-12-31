@@ -78,60 +78,228 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <section className={clsx("rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(30,40,100,0.06)] sm:p-6", className)}>{children}</section>;
 }
 
-/* ----- control de música (se usa dentro de la sala) ----- */
+/* ----- Estado reactivo del motor de audio ----- */
+
 export function useMusic() {
   return useSyncExternalStore(
-    (cb) => music.subscribe(cb),
-    () => `${music.muted}|${music.volume}`
+    (callback) => music.subscribe(callback),
+    () =>
+      `${music.muted}|${music.volume}|${music.musicEnabled}|${music.sfxEnabled}`
   );
 }
 
-export function MusicControl() {
+/* ----- Control independiente de música y efectos ----- */
+
+export function MusicControl({
+  isHost = false,
+}: {
+  isHost?: boolean;
+}) {
   useMusic();
+
   const [open, setOpen] = useState(false);
+
+  const musicEnabled = music.musicEnabled;
+  const sfxEnabled = music.sfxEnabled;
   const muted = music.muted;
+  const volume = music.volume;
+
+  const preferenceKey = isHost
+    ? "dorefiquiz-host-music"
+    : "dorefiquiz-player-music";
+
+  const toggleMusic = () => {
+    music.unlock();
+
+    const enabled = !musicEnabled;
+
+    music.setMusicEnabled(enabled);
+
+    localStorage.setItem(
+      preferenceKey,
+      enabled ? "1" : "0"
+    );
+
+    // Si el usuario activa la música, quitar el silencio general.
+    if (enabled && muted) {
+      music.setMuted(false);
+    }
+  };
+
+  const toggleEffects = () => {
+    music.unlock();
+
+    const enabled = !sfxEnabled;
+
+    music.setSfxEnabled(enabled);
+
+    localStorage.setItem(
+      "dorefiquiz-sfx-enabled",
+      enabled ? "1" : "0"
+    );
+
+    if (enabled && muted) {
+      music.setMuted(false);
+    }
+  };
+
   return (
     <div className="relative">
+      {/* Botón principal */}
       <button
         type="button"
         onClick={() => {
           music.unlock();
-          setOpen((o) => !o);
+          setOpen((previous) => !previous);
         }}
-        aria-label="Música y volumen"
+        aria-label="Configuración de audio"
+        aria-expanded={open}
         className="glass flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white transition hover:bg-white/15"
       >
-        {muted ? <VolumeX size={18} /> : <Music2 size={18} className="text-fuchsia-300" />}
-        {!muted && <Equalizer />}
+        {musicEnabled && !muted ? (
+          <Music2 size={18} className="text-fuchsia-300" />
+        ) : (
+          <VolumeX size={18} className="text-indigo-200" />
+        )}
+
+        {musicEnabled && !muted && <Equalizer />}
       </button>
+
+      {/* Panel de configuración */}
       {open && (
-        <div className="glass absolute right-0 top-12 z-50 w-60 rounded-2xl p-4 shadow-2xl" style={{ background: "rgba(20,12,60,0.92)" }}>
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-sm font-bold">Música</span>
+        <div
+          className="glass absolute right-0 top-12 z-50 w-64 rounded-2xl p-4 text-white shadow-2xl"
+          style={{
+            background: "rgba(20,12,60,0.96)",
+          }}
+        >
+          <h3 className="mb-4 text-sm font-extrabold">
+            Configuración de audio
+          </h3>
+
+          {/* Música de fondo */}
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold">
+                Música de fondo
+              </p>
+
+              <p className="text-xs text-indigo-200">
+                {musicEnabled
+                  ? "Música activada"
+                  : "Música desactivada"}
+              </p>
+            </div>
+
             <button
               type="button"
-              onClick={() => {
-                music.unlock();
-                music.setMuted(!muted);
-              }}
-              className={clsx("rounded-lg px-2.5 py-1 text-xs font-bold", muted ? "bg-rose-500/80" : "bg-emerald-500/80")}
+              role="switch"
+              aria-checked={musicEnabled}
+              onClick={toggleMusic}
+              className={clsx(
+                "relative h-7 w-12 shrink-0 rounded-full transition-colors",
+                musicEnabled
+                  ? "bg-emerald-500"
+                  : "bg-slate-500"
+              )}
+              aria-label="Activar música de fondo"
             >
-              {muted ? "Silenciada" : "Activa"}
+              <span
+                className={clsx(
+                  "absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all",
+                  musicEnabled
+                    ? "left-6"
+                    : "left-1"
+                )}
+              />
             </button>
           </div>
-          <div className="flex items-center gap-3">
-            <Volume2 size={16} className="text-white/70" />
-            <input
-              className="vol w-full"
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={muted ? 0 : music.volume}
-              onChange={(e) => music.setVolume(Number(e.target.value))}
-              aria-label="Volumen"
-            />
+
+          {/* Efectos de sonido */}
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold">
+                Efectos de sonido
+              </p>
+
+              <p className="text-xs text-indigo-200">
+                {sfxEnabled
+                  ? "Efectos activados"
+                  : "Efectos desactivados"}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={sfxEnabled}
+              onClick={toggleEffects}
+              className={clsx(
+                "relative h-7 w-12 shrink-0 rounded-full transition-colors",
+                sfxEnabled
+                  ? "bg-emerald-500"
+                  : "bg-slate-500"
+              )}
+              aria-label="Activar efectos de sonido"
+            >
+              <span
+                className={clsx(
+                  "absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all",
+                  sfxEnabled
+                    ? "left-6"
+                    : "left-1"
+                )}
+              />
+            </button>
           </div>
+
+          {/* Volumen general */}
+          <div className="border-t border-white/10 pt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-sm font-bold">
+                Volumen
+              </span>
+
+              <span className="text-sm font-bold text-fuchsia-300">
+                {muted ? 0 : Math.round(volume * 100)}%
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Volume2
+                size={18}
+                className="shrink-0 text-indigo-200"
+              />
+
+              <input
+                className="vol w-full"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={muted ? 0 : volume}
+                onChange={(event) => {
+                  music.unlock();
+
+                  const value = Number(event.target.value);
+
+                  music.setVolume(value);
+
+                  if (value > 0 && music.muted) {
+                    music.setMuted(false);
+                  }
+                }}
+                aria-label="Volumen general"
+              />
+            </div>
+          </div>
+
+          {/* Información */}
+          <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-indigo-200">
+            {isHost
+              ? "La música está activada por defecto para el organizador."
+              : "Puedes activar la música si deseas escucharla durante la partida."}
+          </p>
         </div>
       )}
     </div>
