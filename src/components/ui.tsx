@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Music2, Volume2, VolumeX } from "lucide-react";
+import { Music2, VolumeX } from "lucide-react";
 import { useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { music } from "../lib/music";
 
