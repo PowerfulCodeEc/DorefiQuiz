@@ -118,19 +118,19 @@ export default function HostView({
         const code = String(Math.floor(100000 + Math.random() * 900000));
         const meta: Meta = { phase: "lobby", index: -1, mode, advance, scoring, startedAt: 0 };
         const res = await runTransaction(
-  ref(backend.db, "rooms/" + code),
-  (cur) =>
-    cur === null
-      ? {
-          host: backend.uid,
-          quiz,
-          meta,
-          createdAt: serverTimestamp(),
-          lastHostActivity: serverTimestamp(),
-        }
-      : undefined,
-  { applyLocally: false }
-);
+          ref(backend.db, "rooms/" + code),
+          (cur) =>
+            cur === null
+              ? {
+                host: backend.uid,
+                quiz,
+                meta,
+                createdAt: serverTimestamp(),
+                lastHostActivity: serverTimestamp(),
+              }
+              : undefined,
+          { applyLocally: false }
+        );
         if (res.committed) {
           onCreated({ code, host: true, name: "Organizador", lang: "es" });
           return;
@@ -173,20 +173,20 @@ export default function HostView({
                 <Sparkles size={16} /> Cargar ejemplo
               </Btn>
               <Btn
-  variant="secondary"
-  size="sm"
-  onClick={async () => {
-    try {
-      await navigator.clipboard.writeText(QUIZ_AI_PROMPT);
-      flash("Prompt para IA copiado. Pégalo en tu asistente de IA.");
-    } catch {
-      flash("No se pudo copiar el prompt.", true);
-    }
-  }}
->
-  <Sparkles size={16} />
-  Copiar prompt para IA
-</Btn>
+                variant="secondary"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(QUIZ_AI_PROMPT);
+                    flash("Prompt para IA copiado. Pégalo en tu asistente de IA.");
+                  } catch {
+                    flash("No se pudo copiar el prompt.", true);
+                  }
+                }}
+              >
+                <Sparkles size={16} />
+                Copiar prompt para IA
+              </Btn>
               <Btn
                 variant="secondary"
                 size="sm"
