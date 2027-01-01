@@ -114,28 +114,43 @@ export default function UpdatePrompt() {
   }
 
   const handleUpdate = async () => {
-    // Evitar interrumpir una partida activa.
-    const activeSession =
-      sessionStorage.getItem("tq-session");
+  // No interrumpir partidas activas.
+  const activeSession = sessionStorage.getItem("tq-session");
 
-    if (activeSession) {
-      window.alert(t.warning);
-      return;
-    }
+  if (activeSession) {
+    window.alert(t.warning);
+    return;
+  }
 
-    setUpdating(true);
+  if (updating) return;
 
-    try {
-      await updateServiceWorker(true);
-    } catch (error) {
-      console.error(
-        "No se pudo actualizar DorefiQuiz:",
-        error
-      );
+  setUpdating(true);
 
-      setUpdating(false);
-    }
-  };
+  try {
+    // Solicitar la activación de la nueva versión.
+    // Si tarda demasiado, permitir volver a intentarlo.
+    await Promise.race([
+      updateServiceWorker(true),
+
+      new Promise<never>((_, reject) => {
+        window.setTimeout(() => {
+          reject(
+            new Error("La actualización está tardando demasiado.")
+          );
+        }, 10000);
+      }),
+    ]);
+  } catch (error) {
+    console.warn("No se pudo completar la actualización:", error);
+
+    setUpdating(false);
+
+    window.alert(
+      "La actualización está tardando más de lo esperado. " +
+      "Cierra otras pestañas de DorefiQuiz y vuelve a intentarlo."
+    );
+  }
+};
 
   return (
     <div
@@ -179,7 +194,14 @@ export default function UpdatePrompt() {
             className={updating ? "animate-spin" : ""}
           />
 
-          {t.update}
+          {updating
+             ? lang === "en"
+                ? "Updating..."
+                : lang === "nl"
+                    ? "Bijwerken..."
+                    : "Actualizando..."
+        : t.update}
+        
         </button>
 
         <button
