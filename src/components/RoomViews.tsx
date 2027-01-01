@@ -68,7 +68,7 @@ export function Lobby({
   const m = room.meta;
 
   return (
-    <div className="fade-up mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center py-6 text-center">
+    <div className="fade-up mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start py-4 text-center sm:justify-center sm:py-6">
       {isHost ? (
         <>
           <p className="text-sm font-bold uppercase tracking-[0.3em] text-fuchsia-300">{room.quiz.title}</p>
@@ -104,7 +104,7 @@ export function Lobby({
         </>
       ) : (
         <>
-          <div className="float mb-2 text-6xl">🎮</div>
+          <div className="float mb-2 text-5xl sm:text-6xl">🎮</div>
           <h1 className="neon-text text-4xl font-black tracking-tight sm:text-6xl">{t.youAre}!</h1>
           <p className="mt-3 text-lg text-indigo-100">{room.quiz.title}</p>
           {me && (
@@ -116,7 +116,7 @@ export function Lobby({
               </span>
             </div>
           )}
-          <div className="mt-6 flex items-center gap-3 text-indigo-100">
+          <div className="mt-4 flex items-center gap-3 text-indigo-100 sm:mt-6">
             <Equalizer className="!h-6" />
             <span className="font-semibold">{t.waiting}</span>
           </div>
@@ -125,10 +125,15 @@ export function Lobby({
       )}
 
       {/* jugadores */}
-      <div className="mt-8 w-full">
+      <div className="mt-5 w-full sm:mt-8">
         <div className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-indigo-100">
-          <Users size={17} /> {ranked.length} {t.players}
-        </div>
+  <Users size={17} />
+
+  {ranked.length}{" "}
+  {ranked.length === 1
+    ? "jugador"
+    : t.players}
+</div>
         {ranked.length === 0 ? (
           <p className="text-indigo-300/80">Esperando a que los jugadores entren…</p>
         ) : (
