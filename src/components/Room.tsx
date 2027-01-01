@@ -597,7 +597,7 @@ useEffect(() => {
       />
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 pb-6 pt-4">
-        <header className="mb-4 flex flex-wrap items-center gap-3">
+        <header className="mb-4 flex flex-wrap items-center gap-2 xl:flex-nowrap">
           <Logo dark />
 
           <div className="glass flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm">
@@ -631,7 +631,7 @@ useEffect(() => {
   </span>
 )}
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value)}
