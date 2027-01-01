@@ -1,3 +1,4 @@
+import type { UILang } from "./lib/i18n";
 import clsx from "clsx";
 import {
   Gamepad2,
@@ -10,7 +11,6 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
-
 import { useEffect, useState } from "react";
 import { get, onValue, ref } from "firebase/database";
 
@@ -21,11 +21,7 @@ import Room from "./components/Room";
 import { Logo } from "./components/ui";
 import { connectBackend, type Backend } from "./lib/firebase";
 
-import {
-  emptyDraft,
-  parseTxt,
-  type QuizDraft,
-} from "./lib/quiz";
+import { emptyDraft, parseTxt, type QuizDraft } from "./lib/quiz";
 
 import type { Session } from "./lib/room";
 
@@ -34,13 +30,7 @@ const SESSION_KEY = "tq-session";
 const HOST_RECOVERY_KEY = "dorefiquiz-host-recovery";
 const PLAYER_RECOVERY_KEY = "dorefiquiz-player-recovery";
 
-type RecoveryStatus =
-  | "checking"
-  | "available"
-  | "missing"
-  | "identity"
-  | "error"
-  | "none";
+type RecoveryStatus = "checking" | "available" | "missing" | "identity" | "error" | "none";
 
 type RecoveryReference = {
   code: string;
@@ -58,9 +48,7 @@ function loadDraft(): QuizDraft {
       };
     }
 
-    const old = localStorage.getItem(
-      "teamquiz-bilingual-draft"
-    );
+    const old = localStorage.getItem("teamquiz-bilingual-draft");
 
     if (old) return parseTxt(old);
   } catch {
@@ -90,19 +78,13 @@ function loadSession(): Session | null {
 
 function loadHostRecovery(): RecoveryReference | null {
   try {
-    const raw = localStorage.getItem(
-      HOST_RECOVERY_KEY
-    );
+    const raw = localStorage.getItem(HOST_RECOVERY_KEY);
 
     if (!raw) return null;
 
     const data = JSON.parse(raw);
 
-    if (
-      data.host === true &&
-      typeof data.code === "string" &&
-      /^\d{6}$/.test(data.code)
-    ) {
+    if (data.host === true && typeof data.code === "string" && /^\d{6}$/.test(data.code)) {
       return {
         code: data.code,
         host: true,
@@ -142,56 +124,41 @@ function loadPlayerRecovery(): Session | null {
 }
 
 export default function App() {
-  const incoming =
-    new URLSearchParams(location.search).get("room") || "";
+  const incoming = new URLSearchParams(location.search).get("room") || "";
 
-  const initialCode = /^\d{6}$/.test(incoming)
-    ? incoming
-    : "";
+  const initialCode = /^\d{6}$/.test(incoming) ? incoming : "";
 
-  const [backend, setBackend] =
-    useState<Backend | null>(null);
+  const [backend, setBackend] = useState<Backend | null>(null);
 
-  const [status, setStatus] = useState<
-    "connecting" | "online" | "error"
-  >("connecting");
+  const [status, setStatus] = useState<"connecting" | "online" | "error">("connecting");
 
-  const [view, setView] = useState<
-    "join" | "host"
-  >("join");
+  const [view, setView] = useState<"join" | "host">("join");
 
-  const [session, setSession] =
-    useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
 
-  const [draft, setDraft] =
-    useState<QuizDraft>(loadDraft);
+  const [draft, setDraft] = useState<QuizDraft>(loadDraft);
 
   const [appLang, setAppLang] = useState(() => {
-  const saved = localStorage.getItem("tq-lang");
-  return saved === "en" || saved === "nl" ? saved : "es";
-});
+    const saved = localStorage.getItem("tq-lang");
+    return saved === "en" || saved === "nl" ? saved : "es";
+  });
 
-const changeAppLanguage = (language: string) => {
-  setAppLang(language);
-  localStorage.setItem("tq-lang", language);
-};
+  const changeAppLanguage = (language: string) => {
+    setAppLang(language);
+    localStorage.setItem("tq-lang", language);
+  };
 
   const [attempt, setAttempt] = useState(0);
 
-  const [recovery, setRecovery] = useState(
-    loadHostRecovery
+  const [recovery, setRecovery] = useState(loadHostRecovery);
+
+  const [recoveryStatus, setRecoveryStatus] = useState<RecoveryStatus>(
+    recovery ? "checking" : "none",
   );
 
-  const [recoveryStatus, setRecoveryStatus] =
-    useState<RecoveryStatus>(
-      recovery ? "checking" : "none"
-    );
+  const [recoveryAttempt, setRecoveryAttempt] = useState(0);
 
-  const [recoveryAttempt, setRecoveryAttempt] =
-    useState(0);
-
-  const [recoveryMessage, setRecoveryMessage] =
-    useState("");
+  const [recoveryMessage, setRecoveryMessage] = useState("");
 
   // Conexión con Firebase.
   useEffect(() => {
@@ -200,14 +167,14 @@ const changeAppLanguage = (language: string) => {
     setStatus("connecting");
 
     connectBackend()
-  .then((b) => {
-    if (!alive) return;
+      .then((b) => {
+        if (!alive) return;
 
-    setBackend(b);
+        setBackend(b);
 
-    // Esperar a que Firebase confirme la conexión real.
-    setStatus("connecting");
-  })
+        // Esperar a que Firebase confirme la conexión real.
+        setStatus("connecting");
+      })
       .catch(() => {
         if (!alive) return;
 
@@ -220,36 +187,33 @@ const changeAppLanguage = (language: string) => {
   }, [attempt]);
 
   // Detectar la conexión real con Firebase Realtime Database.
-useEffect(() => {
-  if (!backend) return;
+  useEffect(() => {
+    if (!backend) return;
 
-  const connectionRef = ref(backend.db, ".info/connected");
+    const connectionRef = ref(backend.db, ".info/connected");
 
-  const unsubscribe = onValue(
-    connectionRef,
-    (snapshot) => {
-      const connected = snapshot.val() === true;
+    const unsubscribe = onValue(
+      connectionRef,
+      (snapshot) => {
+        const connected = snapshot.val() === true;
 
-      setStatus(connected ? "online" : "error");
-    },
-    (error) => {
-      console.warn("Error al comprobar la conexión:", error);
-      setStatus("error");
-    }
-  );
+        setStatus(connected ? "online" : "error");
+      },
+      (error) => {
+        console.warn("Error al comprobar la conexión:", error);
+        setStatus("error");
+      },
+    );
 
-  return () => {
-    unsubscribe();
-  };
-}, [backend]);
+    return () => {
+      unsubscribe();
+    };
+  }, [backend]);
 
   // Guardar automáticamente el borrador.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      localStorage.setItem(
-        DRAFT_KEY,
-        JSON.stringify(draft)
-      );
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     }, 400);
 
     return () => window.clearTimeout(id);
@@ -257,30 +221,21 @@ useEffect(() => {
 
   // Entrar a una sala.
   const enter = (s: Session) => {
-  sessionStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify(s)
-  );
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
 
-  if (!s.host) {
-    localStorage.setItem(
-      PLAYER_RECOVERY_KEY,
-      JSON.stringify(s)
-    );
-  } else {
-    localStorage.removeItem(PLAYER_RECOVERY_KEY);
-  }
+    if (!s.host) {
+      localStorage.setItem(PLAYER_RECOVERY_KEY, JSON.stringify(s));
+    } else {
+      localStorage.removeItem(PLAYER_RECOVERY_KEY);
+    }
 
-  if (s.host) {
+    if (s.host) {
       const reference: RecoveryReference = {
         code: s.code,
         host: true,
       };
 
-      localStorage.setItem(
-        HOST_RECOVERY_KEY,
-        JSON.stringify(reference)
-      );
+      localStorage.setItem(HOST_RECOVERY_KEY, JSON.stringify(reference));
 
       setRecovery(reference);
       setRecoveryStatus("none");
@@ -291,49 +246,41 @@ useEffect(() => {
   };
 
   // Salir de la sesión actual.
-const leave = () => {
-  sessionStorage.removeItem(SESSION_KEY);
+  const leave = () => {
+    sessionStorage.removeItem(SESSION_KEY);
 
-  // No intentar recuperar una partida que el participante abandonó.
-  localStorage.removeItem(PLAYER_RECOVERY_KEY);
+    // No intentar recuperar una partida que el participante abandonó.
+    localStorage.removeItem(PLAYER_RECOVERY_KEY);
 
-  setSession(null);
+    setSession(null);
 
-  history.replaceState(
-    null,
-    "",
-    location.pathname
-  );
+    history.replaceState(null, "", location.pathname);
 
-  setView("join");
-};
+    setView("join");
+  };
 
   // Cerrar definitivamente la sala.
-const closedRoom = () => {
-  // Eliminar la referencia de recuperación del organizador.
-  localStorage.removeItem(HOST_RECOVERY_KEY);
+  const closedRoom = () => {
+    // Eliminar la referencia de recuperación del organizador.
+    localStorage.removeItem(HOST_RECOVERY_KEY);
 
-  // Eliminar cualquier referencia de participante.
-  localStorage.removeItem(PLAYER_RECOVERY_KEY);
+    // Eliminar cualquier referencia de participante.
+    localStorage.removeItem(PLAYER_RECOVERY_KEY);
 
-  // Eliminar la sesión temporal.
-  sessionStorage.removeItem(SESSION_KEY);
+    // Eliminar la sesión temporal.
+    sessionStorage.removeItem(SESSION_KEY);
 
-  // Limpiar los estados de recuperación.
-  setRecovery(null);
-  setRecoveryStatus("none");
-  setSession(null);
+    // Limpiar los estados de recuperación.
+    setRecovery(null);
+    setRecoveryStatus("none");
+    setSession(null);
 
-  // Quitar el código de sala de la dirección.
-  history.replaceState(
-    null,
-    "",
-    location.pathname
-  );
+    // Quitar el código de sala de la dirección.
+    history.replaceState(null, "", location.pathname);
 
-  // Regresar a la pantalla principal.
-  setView("join");
-};
+    // Regresar a la pantalla principal.
+    setView("join");
+  };
 
   // Recuperar una partida existente.
   useEffect(() => {
@@ -350,93 +297,70 @@ const closedRoom = () => {
 
       // Un enlace QR tiene prioridad para los participantes.
       if (initialCode) {
-        setRecoveryStatus(
-          savedHost ? "available" : "none"
-        );
+        setRecoveryStatus(savedHost ? "available" : "none");
 
         return;
       }
 
-      const code =
-        savedHost?.code ||
-        (savedSession?.host
-          ? savedSession.code
-          : "");
+      const code = savedHost?.code || (savedSession?.host ? savedSession.code : "");
 
       if (!code) {
-  const player =
-    savedPlayer ||
-    (savedSession && !savedSession.host
-      ? savedSession
-      : null);
+        const player = savedPlayer || (savedSession && !savedSession.host ? savedSession : null);
 
-  if (player) {
-    try {
-      // Comprobar que la sala todavía existe.
-      const roomSnapshot = await get(
-        ref(backend.db, `rooms/${player.code}`)
-      );
+        if (player) {
+          try {
+            // Comprobar que la sala todavía existe.
+            const roomSnapshot = await get(ref(backend.db, `rooms/${player.code}`));
 
-      if (!active) return;
+            if (!active) return;
 
-      // Comprobar que el participante sigue registrado.
-      const registered = roomSnapshot
-        .child("players")
-        .child(backend.uid)
-        .exists();
+            // Comprobar que el participante sigue registrado.
+            const registered = roomSnapshot.child("players").child(backend.uid).exists();
 
-      if (roomSnapshot.exists() && registered) {
-        enter(player);
-      } else {
-        localStorage.removeItem(PLAYER_RECOVERY_KEY);
-        sessionStorage.removeItem(SESSION_KEY);
+            if (roomSnapshot.exists() && registered) {
+              enter(player);
+            } else {
+              localStorage.removeItem(PLAYER_RECOVERY_KEY);
+              sessionStorage.removeItem(SESSION_KEY);
 
-        setSession(null);
-        setRecoveryMessage(
-          "Tu partida anterior ya no está disponible. Puedes participar en otra sala."
-        );
-        setRecoveryStatus("missing");
+              setSession(null);
+              setRecoveryMessage(
+                "Tu partida anterior ya no está disponible. Puedes participar en otra sala.",
+              );
+              setRecoveryStatus("missing");
+            }
+          } catch {
+            if (!active) return;
+
+            setRecoveryMessage(
+              "No pudimos comprobar tu partida. Revisa tu conexión e inténtalo nuevamente.",
+            );
+            setRecoveryStatus("error");
+          }
+        } else {
+          setRecoveryStatus("none");
+        }
+
+        return;
       }
-    } catch {
-      if (!active) return;
-
-      setRecoveryMessage(
-        "No pudimos comprobar tu partida. Revisa tu conexión e inténtalo nuevamente."
-      );
-      setRecoveryStatus("error");
-    }
-  } else {
-    setRecoveryStatus("none");
-  }
-
-  return;
-}
 
       setRecoveryStatus("checking");
       setRecoveryMessage("");
 
       try {
-        const snapshot = await get(
-          ref(backend.db, `rooms/${code}`)
-        );
+        const snapshot = await get(ref(backend.db, `rooms/${code}`));
 
         if (!active) return;
 
         if (!snapshot.exists()) {
-          localStorage.removeItem(
-            HOST_RECOVERY_KEY
-          );
+          localStorage.removeItem(HOST_RECOVERY_KEY);
 
-          sessionStorage.removeItem(
-            SESSION_KEY
-          );
+          sessionStorage.removeItem(SESSION_KEY);
 
           setRecovery(null);
           setRecoveryStatus("missing");
 
-          setRecoveryMessage(
-            "La sala anterior ya no existe. Puedes crear una nueva partida."
-          );
+          setRecoveryMessage("La sala anterior ya no existe. Puedes crear una nueva partida.");
 
           return;
         }
@@ -444,19 +368,15 @@ const closedRoom = () => {
         const hostUid = snapshot.child("host").val();
 
         if (hostUid !== backend.uid) {
-          localStorage.removeItem(
-            HOST_RECOVERY_KEY
-          );
+          localStorage.removeItem(HOST_RECOVERY_KEY);
 
-          sessionStorage.removeItem(
-            SESSION_KEY
-          );
+          sessionStorage.removeItem(SESSION_KEY);
 
           setRecovery(null);
           setRecoveryStatus("identity");
 
           setRecoveryMessage(
-            "No podemos verificar que seas el organizador original. Puedes crear una nueva partida."
+            "No podemos verificar que seas el organizador original. Puedes crear una nueva partida.",
           );
 
           return;
@@ -466,7 +386,7 @@ const closedRoom = () => {
           code,
           host: true,
           name: "Organizador",
-          lang: "es",
+          lang: appLang,
         };
 
         enter(restored);
@@ -476,7 +396,7 @@ const closedRoom = () => {
         setRecoveryStatus("error");
 
         setRecoveryMessage(
-          "No pudimos comprobar tu partida. Revisa tu conexión e inténtalo nuevamente."
+          "No pudimos comprobar tu partida. Revisa tu conexión e inténtalo nuevamente.",
         );
       }
     }
@@ -499,13 +419,9 @@ const closedRoom = () => {
 
   // Empezar otra partida.
   const createNew = () => {
-    localStorage.removeItem(
-      HOST_RECOVERY_KEY
-    );
+    localStorage.removeItem(HOST_RECOVERY_KEY);
 
-    sessionStorage.removeItem(
-      SESSION_KEY
-    );
+    sessionStorage.removeItem(SESSION_KEY);
 
     setRecovery(null);
     setRecoveryStatus("none");
@@ -519,18 +435,14 @@ const closedRoom = () => {
     if (!initialCode || session) return;
 
     const timer = window.setTimeout(() => {
-      document
-        .getElementById("pin")
-        ?.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
+      document.getElementById("pin")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
 
-      document
-        .getElementById("pname")
-        ?.focus({
-          preventScroll: true,
-        });
+      document.getElementById("pname")?.focus({
+        preventScroll: true,
+      });
     }, 400);
 
     return () => window.clearTimeout(timer);
@@ -542,10 +454,7 @@ const closedRoom = () => {
       return (
         <div className="arena grid place-items-center text-center">
           <div className="relative z-10 flex flex-col items-center gap-4">
-            <Loader2
-              className="animate-spin"
-              size={40}
-            />
+            <Loader2 className="animate-spin" size={40} />
 
             <p className="font-semibold">
               {status === "error"
@@ -555,9 +464,7 @@ const closedRoom = () => {
 
             {status === "error" && (
               <button
-                onClick={() =>
-                  setAttempt((a) => a + 1)
-                }
+                onClick={() => setAttempt((a) => a + 1)}
                 className="rounded-xl bg-white px-5 py-2.5 font-bold text-violet-900"
               >
                 Reintentar
@@ -568,14 +475,7 @@ const closedRoom = () => {
       );
     }
 
-    return (
-      <Room
-        backend={backend}
-        session={session}
-        onLeave={leave}
-        onClosed={closedRoom}
-      />
-    );
+    return <Room backend={backend} session={session} onLeave={leave} onClosed={closedRoom} />;
   }
 
   const tabs = [
@@ -592,40 +492,36 @@ const closedRoom = () => {
   ];
 
   const showRecovery =
-  !initialCode &&
-  recovery &&
-  (recoveryStatus === "error" ||
-    recoveryStatus === "available" ||
-    recoveryStatus === "checking");
+    !initialCode &&
+    recovery &&
+    (recoveryStatus === "error" || recoveryStatus === "available" || recoveryStatus === "checking");
 
-// Traducciones del anuncio de privacidad
-const privacyMessages = {
-  es: {
-    title: "Gratis para aprender y compartir",
-    description:
-      "DorefiQuiz es un proyecto gratuito creado para disfrutar del aprendizaje en equipo. Las partidas son temporales y sus datos se eliminan al cerrar la sala o después de 24 horas de inactividad del organizador.",
-  },
+  // Traducciones del anuncio de privacidad
+  const privacyMessages = {
+    es: {
+      title: "Gratis para aprender y compartir",
+      description:
+        "DorefiQuiz es un proyecto gratuito creado para disfrutar del aprendizaje en equipo. Las partidas son temporales y sus datos se eliminan al cerrar la sala o después de 24 horas de inactividad del organizador.",
+    },
 
-  en: {
-    title: "Free to learn and share",
-    description:
-      "DorefiQuiz is a free project created to make learning together fun. Game rooms are temporary, and their data is deleted when the host closes the room or after 24 hours of host inactivity.",
-  },
+    en: {
+      title: "Free to learn and share",
+      description:
+        "DorefiQuiz is a free project created to make learning together fun. Game rooms are temporary, and their data is deleted when the host closes the room or after 24 hours of host inactivity.",
+    },
 
-  nl: {
-    title: "Gratis leren en delen",
-    description:
-      "DorefiQuiz is een gratis project om samen leren leuk te maken. Spelkamers zijn tijdelijk en de gegevens worden verwijderd wanneer de organisator de kamer sluit of na 24 uur inactiviteit van de organisator.",
-  },
-};
+    nl: {
+      title: "Gratis leren en delen",
+      description:
+        "DorefiQuiz is een gratis project om samen leren leuk te maken. Spelkamers zijn tijdelijk en de gegevens worden verwijderd wanneer de organisator de kamer sluit of na 24 uur inactiviteit van de organisator.",
+    },
+  };
 
-// Elegir la traducción según el idioma seleccionado
-const privacy =
-  privacyMessages[appLang as keyof typeof privacyMessages] ??
-  privacyMessages.es;
+  // Elegir la traducción según el idioma seleccionado
+  const privacy = privacyMessages[appLang as keyof typeof privacyMessages] ?? privacyMessages.es;
 
-return (
-  <div className="min-h-screen">
+  return (
+    <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
           <Logo />
@@ -638,15 +534,13 @@ return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() =>
-                  setView(tab.id)
-                }
+                onClick={() => setView(tab.id)}
                 aria-current={view === tab.id}
                 className={clsx(
                   "flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition sm:flex-none",
                   view === tab.id
                     ? "bg-white text-violet-700 shadow"
-                    : "text-slate-500 hover:text-slate-800"
+                    : "text-slate-500 hover:text-slate-800",
                 )}
               >
                 <tab.icon size={17} />
@@ -658,9 +552,7 @@ return (
           <div className="ml-auto">
             {status === "error" ? (
               <button
-                onClick={() =>
-                  setAttempt((a) => a + 1)
-                }
+                onClick={() => setAttempt((a) => a + 1)}
                 className="flex items-center gap-2 rounded-full bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-700 ring-1 ring-rose-200"
               >
                 <WifiOff size={14} />
@@ -668,10 +560,7 @@ return (
               </button>
             ) : status === "connecting" ? (
               <span className="flex items-center gap-2 rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200">
-                <Loader2
-                  size={14}
-                  className="animate-spin"
-                />
+                <Loader2 size={14} className="animate-spin" />
                 Conectando…
               </span>
             ) : (
@@ -685,42 +574,30 @@ return (
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-
         {showRecovery && (
           <div className="mb-6 rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm">
-            <h2 className="text-xl font-extrabold text-violet-900">
-              Tienes una partida pendiente
-            </h2>
+            <h2 className="text-xl font-extrabold text-violet-900">Tienes una partida pendiente</h2>
 
-            <p className="mt-2 text-sm text-slate-600">
-              Sala: {recovery.code}
-            </p>
+            <p className="mt-2 text-sm text-slate-600">Sala: {recovery.code}</p>
 
             <p className="mt-2 text-sm text-slate-600">
               {recoveryStatus === "checking"
                 ? "Comprobando si podemos recuperar tu partida…"
-                : recoveryMessage ||
-                  "Puedes continuar tu partida anterior."}
+                : recoveryMessage || "Puedes continuar tu partida anterior."}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={retryRecovery}
-                disabled={
-                  recoveryStatus === "checking"
-                }
+                disabled={recoveryStatus === "checking"}
                 className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-500 disabled:opacity-50"
               >
                 {recoveryStatus === "checking" ? (
-                  <Loader2
-                    size={18}
-                    className="animate-spin"
-                  />
+                  <Loader2 size={18} className="animate-spin" />
                 ) : (
                   <RotateCcw size={18} />
                 )}
-
                 Continuar mi partida
               </button>
 
@@ -736,44 +613,35 @@ return (
           </div>
         )}
 
-        {!showRecovery &&
-          recoveryMessage &&
-          recoveryStatus !== "none" && (
-            <div
-              role="status"
-              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
-            >
-              {recoveryMessage}
+        {!showRecovery && recoveryMessage && recoveryStatus !== "none" && (
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+          >
+            {recoveryMessage}
 
-              <button
-                type="button"
-                onClick={createNew}
-                className="ml-3 font-bold underline"
-              >
-                Crear nueva partida
-              </button>
-            </div>
-          )}
+            <button type="button" onClick={createNew} className="ml-3 font-bold underline">
+              Crear nueva partida
+            </button>
+          </div>
+        )}
 
         {view === "join" ? (
           <JoinView
-  backend={backend}
-  initialCode={initialCode}
-  onEnter={enter}
-  onGoHost={() => setView("host")}
-  lang={appLang}
-  onLanguageChange={changeAppLanguage}
-/>
+            backend={backend}
+            initialCode={initialCode}
+            onEnter={enter}
+            onGoHost={() => setView("host")}
+            lang={appLang}
+            onLanguageChange={changeAppLanguage}
+          />
         ) : (
           <>
             <div className="mb-6">
-              <h1 className="text-3xl font-black tracking-tight">
-                Organizar / Host
-              </h1>
+              <h1 className="text-3xl font-black tracking-tight">Organizar / Host</h1>
 
               <p className="mt-1 text-slate-500">
-                Edita tu cuestionario, ajusta el juego
-                y abre la sala. Todo en un solo lugar.
+                Edita tu cuestionario, ajusta el juego y abre la sala. Todo en un solo lugar.
               </p>
             </div>
 
@@ -783,37 +651,28 @@ return (
               setDraft={setDraft}
               onCreated={enter}
               isOnline={status === "online" && navigator.onLine}
+              lang={appLang as UILang}
             />
           </>
         )}
-            </main>
+      </main>
 
       {/* Mensaje sobre el proyecto y la privacidad */}
-      <section
-  aria-labelledby="dorefiquiz-privacy-title"
-  className="mx-auto max-w-6xl px-4 pb-6"
->
-  <div className="flex flex-col items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
+      <section aria-labelledby="dorefiquiz-privacy-title" className="mx-auto max-w-6xl px-4 pb-6">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
+            <HeartHandshake size={26} strokeWidth={1.8} />
+          </div>
 
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
-      <HeartHandshake size={26} strokeWidth={1.8} />
-    </div>
+          <div>
+            <h2 id="dorefiquiz-privacy-title" className="text-base font-extrabold text-violet-900">
+              {privacy.title}
+            </h2>
 
-    <div>
-      <h2
-        id="dorefiquiz-privacy-title"
-        className="text-base font-extrabold text-violet-900"
-      >
-        {privacy.title}
-      </h2>
-
-      <p className="mt-1 text-sm leading-relaxed text-slate-600">
-        {privacy.description}
-      </p>
-    </div>
-
-  </div>
-</section>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{privacy.description}</p>
+          </div>
+        </div>
+      </section>
 
       <footer className="px-4 pb-8 pt-2 text-center text-xs text-slate-400">
         DorefiQuiz · Una forma divertida de aprender juntos.

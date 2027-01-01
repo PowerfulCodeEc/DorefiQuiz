@@ -1,6 +1,16 @@
 import { ref, runTransaction, serverTimestamp } from "firebase/database";
 import clsx from "clsx";
-import { CheckCircle2, Circle, Download, FileUp, Loader2, Plus, Rocket, Sparkles, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Circle,
+  Download,
+  FileUp,
+  Loader2,
+  Plus,
+  Rocket,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import type { Backend } from "../lib/firebase";
 import { music } from "../lib/music";
@@ -24,10 +34,22 @@ import {
 import QuestionEditor from "./QuestionEditor";
 import { Btn, Card, Field, inputCls } from "./ui";
 import { QUIZ_AI_PROMPT } from "../lib/quizPrompt";
+import type { UILang } from "../lib/i18n";
 
-function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[] }) {
+function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { v: T; label: string; sub?: string }[];
+}) {
   return (
-    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
+    <div
+      className="grid gap-2"
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}
+    >
       {options.map((o) => (
         <button
           key={o.v}
@@ -36,10 +58,19 @@ function Segmented<T extends string>({ value, onChange, options }: { value: T; o
           aria-pressed={value === o.v}
           className={clsx(
             "rounded-xl border px-3 py-2.5 text-left transition",
-            value === o.v ? "border-violet-500 bg-violet-50 ring-4 ring-violet-500/10" : "border-slate-200 bg-white hover:border-slate-300"
+            value === o.v
+              ? "border-violet-500 bg-violet-50 ring-4 ring-violet-500/10"
+              : "border-slate-200 bg-white hover:border-slate-300",
           )}
         >
-          <span className={clsx("block text-sm font-bold", value === o.v ? "text-violet-700" : "text-slate-700")}>{o.label}</span>
+          <span
+            className={clsx(
+              "block text-sm font-bold",
+              value === o.v ? "text-violet-700" : "text-slate-700",
+            )}
+          >
+            {o.label}
+          </span>
           {o.sub && <span className="block text-[11px] leading-tight text-slate-500">{o.sub}</span>}
         </button>
       ))}
@@ -47,19 +78,90 @@ function Segmented<T extends string>({ value, onChange, options }: { value: T; o
   );
 }
 
+const hostTranslations = {
+  es: {
+    step1: "Paso 1",
+    prepareQuiz: "Prepara tu cuestionario",
+    prepareDescription:
+      "Importa un cuestionario desde un archivo TXT o crea uno nuevo. Tus cambios se guardan automáticamente en este navegador.",
+    importTxt: "Importar TXT",
+    loadExample: "Cargar ejemplo",
+    copyPrompt: "Copiar prompt para IA",
+    exportTxt: "Exportar TXT",
+    quizTitle: "Título del cuestionario",
+    quizTitlePlaceholder: "Ej. Capacitación de seguridad",
+    questionTime: "Tiempo por pregunta",
+    seconds: "segundos",
+    quizDescription: "Descripción del cuestionario (opcional)",
+    quizDescriptionPlaceholder: "De qué trata este juego",
+    questionOrder: "Orden de las preguntas",
+    original: "Original",
+    random: "Aleatorio",
+    additionalLanguages: "Idiomas adicionales (opcional)",
+    languagesHint: "Español e inglés siempre están. Ej: NL, PT, FR",
+  },
+
+  en: {
+    step1: "Step 1",
+    prepareQuiz: "Prepare your quiz",
+    prepareDescription:
+      "Import a quiz from a TXT file or create a new one. Your changes are automatically saved in this browser.",
+    importTxt: "Import TXT",
+    loadExample: "Load example",
+    copyPrompt: "Copy AI prompt",
+    exportTxt: "Export TXT",
+    quizTitle: "Quiz title",
+    quizTitlePlaceholder: "E.g. Safety training",
+    questionTime: "Time per question",
+    seconds: "seconds",
+    quizDescription: "Quiz description (optional)",
+    quizDescriptionPlaceholder: "What this quiz is about",
+    questionOrder: "Question order",
+    original: "Original",
+    random: "Random",
+    additionalLanguages: "Additional languages (optional)",
+    languagesHint: "Spanish and English are always included. E.g. NL, PT, FR",
+  },
+
+  nl: {
+    step1: "Stap 1",
+    prepareQuiz: "Bereid je quiz voor",
+    prepareDescription:
+      "Importeer een quiz uit een TXT-bestand of maak een nieuwe. Je wijzigingen worden automatisch opgeslagen in deze browser.",
+    importTxt: "TXT importeren",
+    loadExample: "Voorbeeld laden",
+    copyPrompt: "AI-prompt kopiëren",
+    exportTxt: "TXT exporteren",
+    quizTitle: "Titel van de quiz",
+    quizTitlePlaceholder: "Bijv. Veiligheidstraining",
+    questionTime: "Tijd per vraag",
+    seconds: "seconden",
+    quizDescription: "Beschrijving van de quiz (optioneel)",
+    quizDescriptionPlaceholder: "Waar deze quiz over gaat",
+    questionOrder: "Volgorde van de vragen",
+    original: "Origineel",
+    random: "Willekeurig",
+    additionalLanguages: "Extra talen (optioneel)",
+    languagesHint: "Spaans en Engels zijn altijd inbegrepen. Bijv. NL, PT, FR",
+  },
+};
+
 export default function HostView({
   backend,
   draft,
   setDraft,
   onCreated,
   isOnline,
+  lang,
 }: {
   backend: Backend | null;
   draft: QuizDraft;
   setDraft: (d: QuizDraft | ((p: QuizDraft) => QuizDraft)) => void;
   onCreated: (s: Session) => void;
   isOnline: boolean;
+  lang: UILang;
 }) {
+  const ht = hostTranslations[lang];
   const fileRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
@@ -94,20 +196,33 @@ export default function HostView({
 
   async function onFile(f?: File) {
     if (!f) return;
-    if (!f.name.toLowerCase().endsWith(".txt") || f.size > 1024 * 1024) return flash("Selecciona un archivo .txt de hasta 1 MB.", true);
+    if (!f.name.toLowerCase().endsWith(".txt") || f.size > 1024 * 1024)
+      return flash("Selecciona un archivo .txt de hasta 1 MB.", true);
     loadText(await f.text());
   }
 
   function addQuestion() {
-    setDraft((d) => ({ ...d, questions: [...d.questions, blankQuestion(parseLangs(d.extraLangs), d.time)] }));
+    setDraft((d) => ({
+      ...d,
+      questions: [...d.questions, blankQuestion(parseLangs(d.extraLangs), d.time)],
+    }));
     setOpenIdx(draft.questions.length);
-    setTimeout(() => document.getElementById("q-list-end")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    setTimeout(
+      () =>
+        document
+          .getElementById("q-list-end")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      80,
+    );
   }
 
   async function create() {
     music.unlock();
     if (!backend || !isOnline) {
-      return flash("No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.", true);
+      return flash(
+        "No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.",
+        true,
+      );
     }
     if (!validation.ok || !validation.data) return;
     setCreating(true);
@@ -122,17 +237,17 @@ export default function HostView({
           (cur) =>
             cur === null
               ? {
-                host: backend.uid,
-                quiz,
-                meta,
-                createdAt: serverTimestamp(),
-                lastHostActivity: serverTimestamp(),
-              }
+                  host: backend.uid,
+                  quiz,
+                  meta,
+                  createdAt: serverTimestamp(),
+                  lastHostActivity: serverTimestamp(),
+                }
               : undefined,
-          { applyLocally: false }
+          { applyLocally: false },
         );
         if (res.committed) {
-          onCreated({ code, host: true, name: "Organizador", lang: "es" });
+          onCreated({ code, host: true, name: "Organizador", lang });
           return;
         }
       }
@@ -149,7 +264,10 @@ export default function HostView({
   const checks = [
     { ok: !!draft.title.trim(), label: "Título del cuestionario" },
     { ok: draft.questions.length > 0, label: "Al menos 1 pregunta" },
-    { ok: draft.questions.length > 0 && completeCount === draft.questions.length && !langErr, label: "Preguntas completas en ES" },
+    {
+      ok: draft.questions.length > 0 && completeCount === draft.questions.length && !langErr,
+      label: "Preguntas completas en ES",
+    },
     { ok: isOnline, label: "Conectado al servidor" },
   ];
 
@@ -160,78 +278,141 @@ export default function HostView({
         <Card>
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 1</p>
-              <h2 className="text-xl font-extrabold tracking-tight">Prepara tu cuestionario</h2>
-              <p className="mt-0.5 text-sm text-slate-500">Importa un cuestionario desde un archivo TXT o crea uno nuevo. Tus cambios se guardan automáticamente en este navegador.</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">
+                {ht.step1}
+              </p>
+
+              <h2 className="text-xl font-extrabold tracking-tight">{ht.prepareQuiz}</h2>
+
+              <p className="mt-0.5 text-sm text-slate-500">{ht.prepareDescription}</p>
             </div>
+
             <div className="flex flex-wrap gap-2">
-              <input ref={fileRef} type="file" accept=".txt,text/plain" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".txt,text/plain"
+                className="hidden"
+                onChange={(e) => {
+                  void onFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+
               <Btn variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
-                <FileUp size={16} /> Importar TXT
+                <FileUp size={16} />
+                {ht.importTxt}
               </Btn>
+
               <Btn variant="secondary" size="sm" onClick={() => loadText(EXAMPLE_TXT)}>
-                <Sparkles size={16} /> Cargar ejemplo
+                <Sparkles size={16} />
+                {ht.loadExample}
               </Btn>
+
               <Btn
                 variant="secondary"
                 size="sm"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(QUIZ_AI_PROMPT);
-                    flash("Prompt para IA copiado. Pégalo en tu asistente de IA.");
+                    flash("Prompt copiado correctamente.");
                   } catch {
                     flash("No se pudo copiar el prompt.", true);
                   }
                 }}
               >
                 <Sparkles size={16} />
-                Copiar prompt para IA
+                {ht.copyPrompt}
               </Btn>
+
               <Btn
                 variant="secondary"
                 size="sm"
                 disabled={!validation.ok}
                 onClick={() => {
-                  downloadFile(toTxt(draft), "dorefiquiz-cuestionario.txt", "text/plain;charset=utf-8");
+                  downloadFile(
+                    toTxt(draft),
+                    "dorefiquiz-cuestionario.txt",
+                    "text/plain;charset=utf-8",
+                  );
                   flash("TXT exportado.");
                 }}
               >
-                <Download size={16} /> Exportar TXT
+                <Download size={16} />
+                {ht.exportTxt}
               </Btn>
             </div>
           </div>
 
           {notice && (
-            <div role="status" className={clsx("mb-4 rounded-xl px-4 py-3 text-sm font-medium", notice.error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700")}>
+            <div
+              role="status"
+              className={clsx(
+                "mb-4 rounded-xl px-4 py-3 text-sm font-medium",
+                notice.error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700",
+              )}
+            >
               {notice.text}
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-6">
-            <Field label="Título del cuestionario" className="sm:col-span-4">
-              <input className={inputCls} maxLength={100} value={draft.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Ej. Capacitación de seguridad" />
+            <Field label={ht.quizTitle} className="sm:col-span-4">
+              <input
+                className={inputCls}
+                maxLength={100}
+                value={draft.title}
+                onChange={(e) => patch({ title: e.target.value })}
+                placeholder={ht.quizTitlePlaceholder}
+              />
             </Field>
-            <Field label="Tiempo por pregunta" className="sm:col-span-2">
-              <select className={inputCls} value={draft.time} onChange={(e) => patch({ time: Number(e.target.value) })}>
-                {TIMES.map((t) => (
-                  <option key={t} value={t}>
-                    {t} segundos
+
+            <Field label={ht.questionTime} className="sm:col-span-2">
+              <select
+                className={inputCls}
+                value={draft.time}
+                onChange={(e) => patch({ time: Number(e.target.value) })}
+              >
+                {TIMES.map((time) => (
+                  <option key={time} value={time}>
+                    {time} {ht.seconds}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Descripción del cuestionario (opcional)" className="sm:col-span-6">
-              <input className={inputCls} maxLength={300} value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="De qué trata este juego" />
+
+            <Field label={ht.quizDescription} className="sm:col-span-6">
+              <input
+                className={inputCls}
+                maxLength={300}
+                value={draft.description}
+                onChange={(e) => patch({ description: e.target.value })}
+                placeholder={ht.quizDescriptionPlaceholder}
+              />
             </Field>
-            <Field label="Orden de las preguntas" className="sm:col-span-2">
-              <select className={inputCls} value={draft.order} onChange={(e) => patch({ order: e.target.value as QuizDraft["order"] })}>
-                <option value="ORIGINAL">Original</option>
-                <option value="ALEATORIO">Aleatorio</option>
+
+            <Field label={ht.questionOrder} className="sm:col-span-2">
+              <select
+                className={inputCls}
+                value={draft.order}
+                onChange={(e) => patch({ order: e.target.value as QuizDraft["order"] })}
+              >
+                <option value="ORIGINAL">{ht.original}</option>
+                <option value="ALEATORIO">{ht.random}</option>
               </select>
             </Field>
-            <Field label="Idiomas adicionales (opcional)" hint="Español e inglés siempre están. Ej: NL, PT, FR" className="sm:col-span-4">
-              <input className={clsx(inputCls, langErr && "!border-rose-400")} value={draft.extraLangs} onChange={(e) => patch({ extraLangs: e.target.value })} placeholder="NL, PT, FR" />
-              {langErr && <span className="mt-1 block text-xs font-medium text-rose-600">{langErr}</span>}
+
+            <Field label={ht.additionalLanguages} hint={ht.languagesHint} className="sm:col-span-4">
+              <input
+                className={clsx(inputCls, langErr && "!border-rose-400")}
+                value={draft.extraLangs}
+                onChange={(e) => patch({ extraLangs: e.target.value })}
+                placeholder="NL, PT, FR"
+              />
+
+              {langErr && (
+                <span className="mt-1 block text-xs font-medium text-rose-600">{langErr}</span>
+              )}
             </Field>
           </div>
         </Card>
@@ -242,7 +423,10 @@ export default function HostView({
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 2</p>
               <h2 className="text-xl font-extrabold tracking-tight">
-                Preguntas <span className="ml-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-sm text-violet-700">{draft.questions.length}</span>
+                Preguntas{" "}
+                <span className="ml-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-sm text-violet-700">
+                  {draft.questions.length}
+                </span>
               </h2>
             </div>
             <div className="flex gap-2">
@@ -276,11 +460,21 @@ export default function HostView({
                   key={c}
                   type="button"
                   onClick={() => setEditLang(c)}
-                  className={clsx("rounded-lg px-3 py-1.5 text-sm font-bold transition", activeLang === c ? "bg-white text-violet-700 shadow" : "text-slate-600 hover:bg-white/60")}
+                  className={clsx(
+                    "rounded-lg px-3 py-1.5 text-sm font-bold transition",
+                    activeLang === c
+                      ? "bg-white text-violet-700 shadow"
+                      : "text-slate-600 hover:bg-white/60",
+                  )}
                 >
                   {LANG_NAMES[c] || c}
                   {draft.questions.length > 0 && (
-                    <span className={clsx("ml-1.5 text-xs font-semibold", done === draft.questions.length ? "text-emerald-600" : "text-slate-400")}>
+                    <span
+                      className={clsx(
+                        "ml-1.5 text-xs font-semibold",
+                        done === draft.questions.length ? "text-emerald-600" : "text-slate-400",
+                      )}
+                    >
                       {done}/{draft.questions.length}
                     </span>
                   )}
@@ -291,9 +485,14 @@ export default function HostView({
 
           {draft.questions.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-slate-200 px-6 py-12 text-center">
-              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-violet-100 text-2xl">📝</div>
+              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-violet-100 text-2xl">
+                📝
+              </div>
               <p className="font-bold text-slate-800">Aún no hay preguntas</p>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Añade tu primera pregunta, importa un archivo TXT o carga el ejemplo para ver cómo funciona.</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+                Añade tu primera pregunta, importa un archivo TXT o carga el ejemplo para ver cómo
+                funciona.
+              </p>
               <div className="mt-5 flex justify-center gap-2">
                 <Btn onClick={addQuestion}>
                   <Plus size={16} /> Añadir pregunta
@@ -315,14 +514,26 @@ export default function HostView({
                   codes={codes}
                   open={openIdx === i}
                   onToggle={() => setOpenIdx(openIdx === i ? null : i)}
-                  onChange={(nq) => setDraft((d) => ({ ...d, questions: d.questions.map((x, j) => (j === i ? nq : x)) }))}
+                  onChange={(nq) =>
+                    setDraft((d) => ({
+                      ...d,
+                      questions: d.questions.map((x, j) => (j === i ? nq : x)),
+                    }))
+                  }
                   onDelete={() => {
                     if (!confirm(`¿Eliminar la pregunta ${i + 1}?`)) return;
                     setDraft((d) => ({ ...d, questions: d.questions.filter((_, j) => j !== i) }));
                     setOpenIdx(null);
                   }}
                   onDuplicate={() => {
-                    setDraft((d) => ({ ...d, questions: [...d.questions.slice(0, i + 1), JSON.parse(JSON.stringify(q)), ...d.questions.slice(i + 1)] }));
+                    setDraft((d) => ({
+                      ...d,
+                      questions: [
+                        ...d.questions.slice(0, i + 1),
+                        JSON.parse(JSON.stringify(q)),
+                        ...d.questions.slice(i + 1),
+                      ],
+                    }));
                     setOpenIdx(i + 1);
                   }}
                   onMove={(dir) => {
@@ -336,7 +547,11 @@ export default function HostView({
                 />
               ))}
               <div id="q-list-end" />
-              <button type="button" onClick={addQuestion} className="w-full rounded-2xl border-2 border-dashed border-slate-200 py-3.5 text-sm font-bold text-slate-500 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700">
+              <button
+                type="button"
+                onClick={addQuestion}
+                className="w-full rounded-2xl border-2 border-dashed border-slate-200 py-3.5 text-sm font-bold text-slate-500 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+              >
                 + Añadir otra pregunta
               </button>
             </div>
@@ -352,7 +567,9 @@ export default function HostView({
 
           <div className="mt-4 space-y-4">
             <div>
-              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Modo de juego</span>
+              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                Modo de juego
+              </span>
               <Segmented
                 value={mode}
                 onChange={setMode}
@@ -372,10 +589,11 @@ export default function HostView({
                   { v: "manual", label: "Manual", sub: "Tú pulsas siguiente" },
                 ]}
               />
-
             </div>
             <div>
-              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Puntuación</span>
+              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                Puntuación
+              </span>
               <Segmented
                 value={scoring}
                 onChange={setScoring}
@@ -390,14 +608,21 @@ export default function HostView({
           <div className="mt-5 rounded-xl bg-slate-50 p-4">
             <ul className="space-y-2">
               {checks.map((c) => (
-                <li key={c.label} className={clsx("flex items-center gap-2 text-sm font-medium", c.ok ? "text-emerald-700" : "text-slate-500")}>
+                <li
+                  key={c.label}
+                  className={clsx(
+                    "flex items-center gap-2 text-sm font-medium",
+                    c.ok ? "text-emerald-700" : "text-slate-500",
+                  )}
+                >
                   {c.ok ? <CheckCircle2 size={17} /> : <Circle size={17} />} {c.label}
                 </li>
               ))}
             </ul>
             {draft.questions.length > 0 && (
               <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-500">
-                {draft.questions.length} preguntas · ~{Math.max(1, Math.round(totalSeconds / 60))} min · {codes.join(" / ")}
+                {draft.questions.length} preguntas · ~{Math.max(1, Math.round(totalSeconds / 60))}{" "}
+                min · {codes.join(" / ")}
               </p>
             )}
           </div>
@@ -411,11 +636,19 @@ export default function HostView({
             </ul>
           )}
 
-          <Btn variant="success" size="lg" className="mt-5 w-full" disabled={!validation.ok || !isOnline || creating} onClick={create}>
+          <Btn
+            variant="success"
+            size="lg"
+            className="mt-5 w-full"
+            disabled={!validation.ok || !isOnline || creating}
+            onClick={create}
+          >
             {creating ? <Loader2 className="animate-spin" /> : <Rocket size={20} />}
             Crear sala
           </Btn>
-          <p className="mt-2 text-center text-xs text-slate-500">Al crearla recibirás un código de 6 dígitos para compartir.</p>
+          <p className="mt-2 text-center text-xs text-slate-500">
+            Al crearla recibirás un código de 6 dígitos para compartir.
+          </p>
         </Card>
       </aside>
     </div>
