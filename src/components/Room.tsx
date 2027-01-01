@@ -605,13 +605,20 @@ async function confirmCloseRoom() {
       />
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 pb-6 pt-4">
-        <header className="mb-4 flex flex-wrap items-center gap-2 xl:flex-nowrap">
-          <Logo dark />
+        <header className="mb-4 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:flex-nowrap">
+          <div className="min-w-0">
+  <Logo dark />
+</div>
 
-          <div className="glass flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm">
-            <span className="font-semibold text-indigo-200">{t.pinShare}</span>
-            <span className="text-lg font-black tracking-[0.2em]">{code}</span>
-          </div>
+          <div className="glass flex min-w-0 items-center justify-center gap-2 rounded-xl px-2 py-2 text-sm sm:px-3.5">
+  <span className="hidden font-semibold text-indigo-200 sm:inline">
+    {t.pinShare}
+  </span>
+
+  <span className="text-base font-black tracking-[0.12em] sm:text-lg sm:tracking-[0.2em]">
+    {code}
+  </span>
+</div>
 
           <div className="glass hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold sm:flex">
             <Users size={16} className="text-fuchsia-300" />
@@ -639,7 +646,8 @@ async function confirmCloseRoom() {
   </span>
 )}
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="col-span-2 flex flex-wrap items-center justify-center gap-2 sm:ml-auto sm:flex-nowrap">
+
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value)}
