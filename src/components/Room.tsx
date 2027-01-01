@@ -637,8 +637,8 @@ async function confirmCloseRoom() {
           </span>
 
           {inGame && (
-  <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-emerald-200 sm:gap-2 sm:px-3 sm:text-xs">
-    <span className="relative flex h-2 w-2">
+  <span className="flex w-fit justify-self-start items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-emerald-200 sm:gap-2 sm:px-3 sm:text-xs">
+    <span className="relative flex h-2 w-2 shrink-0">
       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
     </span>
