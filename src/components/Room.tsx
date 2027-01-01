@@ -621,12 +621,15 @@ useEffect(() => {
             {isHost ? "Host" : t.participant}
           </span>
 
-          {inGame && !hot && (
-            <span className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-fuchsia-200 md:flex">
-              <Equalizer className="!h-3" />
-              LIVE
-            </span>
-          )}
+          {inGame && (
+  <span className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold tracking-wider text-emerald-200 md:flex">
+    <span className="relative flex h-2.5 w-2.5">
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+    </span>
+    LIVE
+  </span>
+)}
 
           <div className="ml-auto flex items-center gap-2">
             <select
