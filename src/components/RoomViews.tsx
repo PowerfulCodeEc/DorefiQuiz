@@ -91,22 +91,22 @@ export function Lobby({
             <span className="neon-text text-6xl font-black tracking-[0.18em] sm:text-8xl">{code}</span>
           </div>
           {/* Código QR para unirse a la sala */}
-<div className="mt-6 flex flex-col items-center gap-3">
-  <div className="rounded-2xl bg-white p-4 shadow-xl shadow-violet-950/30">
-    <QRCodeSVG
-      value={shareUrl}
-      size={180}
-      level="H"
-      bgColor="#ffffff"
-      fgColor="#1b0f4a"
-      marginSize={0}
-    />
-  </div>
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <div className="rounded-2xl bg-white p-4 shadow-xl shadow-violet-950/30">
+              <QRCodeSVG
+                value={shareUrl}
+                size={180}
+                level="H"
+                bgColor="#ffffff"
+                fgColor="#1b0f4a"
+                marginSize={0}
+              />
+            </div>
 
-  <p className="mt-6 text-sm font-semibold text-indigo-200">
-  Escanea el QR o introduce el código para participar
-</p>
-</div>
+            <p className="mt-6 text-sm font-semibold text-indigo-200">
+              Escanea el QR o introduce el código para participar
+            </p>
+          </div>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <button onClick={() => copy("code")} className="glass flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold hover:bg-white/15">
               {copied === "code" ? <Check size={16} className="text-emerald-300" /> : <Copy size={16} />} {copied === "code" ? "¡Copiado!" : "Copiar código"}
@@ -141,13 +141,13 @@ export function Lobby({
       {/* jugadores */}
       <div className="mt-5 w-full sm:mt-8">
         <div className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-indigo-100">
-  <Users size={17} />
+          <Users size={17} />
 
-  {ranked.length}{" "}
-  {ranked.length === 1
-    ? "jugador"
-    : t.players}
-</div>
+          {ranked.length}{" "}
+          {ranked.length === 1
+            ? "jugador"
+            : t.players}
+        </div>
         {ranked.length === 0 ? (
           <p className="text-indigo-300/80">Esperando a que los jugadores entren…</p>
         ) : (
@@ -304,18 +304,18 @@ export function QuestionStage({
   const explanation = showText(q, "explanation", lang);
 
   // Puntuación acumulada del participante actual.
-const myPlayer = ranked.find((player) => player.id === uid);
-const myTotalPoints = myPlayer?.score ?? 0;
+  const myPlayer = ranked.find((player) => player.id === uid);
+  const myTotalPoints = myPlayer?.score ?? 0;
   // Clasificación exclusiva de la pregunta actual.
-const currentRanking = questionRanking(room, index);
+  const currentRanking = questionRanking(room, index);
 
-// Mayor puntuación obtenida en esta pregunta.
-const highestScore = currentRanking[0]?.score ?? 0;
+  // Mayor puntuación obtenida en esta pregunta.
+  const highestScore = currentRanking[0]?.score ?? 0;
 
-// Participantes empatados en el primer lugar.
-const questionWinners = currentRanking.filter(
-  (player) => player.score === highestScore
-);
+  // Participantes empatados en el primer lugar.
+  const questionWinners = currentRanking.filter(
+    (player) => player.score === highestScore
+  );
 
   return (
     <div className="fade-up mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 py-2">
@@ -343,27 +343,27 @@ const questionWinners = currentRanking.filter(
         </div>
       )}
       {/* Puntuación acumulada privada en la interfaz del participante */}
-{!isHost && (
-  <div className="glass flex items-center justify-between gap-4 rounded-2xl px-5 py-4">
-    <div>
-      <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">
-        {lang === "en"
-          ? "My total points"
-          : lang === "nl"
-            ? "Mijn totale punten"
-            : "Mis puntos acumulados"}
-      </p>
+      {!isHost && (
+        <div className="glass flex items-center justify-between gap-4 rounded-2xl px-5 py-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">
+              {lang === "en"
+                ? "My total points"
+                : lang === "nl"
+                  ? "Mijn totale punten"
+                  : "Mis puntos acumulados"}
+            </p>
 
-      <p className="mt-1 text-3xl font-black tabular-nums text-amber-300">
-        {myTotalPoints.toLocaleString()}
-      </p>
-    </div>
+            <p className="mt-1 text-3xl font-black tabular-nums text-amber-300">
+              {myTotalPoints.toLocaleString()}
+            </p>
+          </div>
 
-    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-400/15">
-      <Zap size={26} className="text-amber-300" />
-    </div>
-  </div>
-)}
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-400/15">
+            <Zap size={26} className="text-amber-300" />
+          </div>
+        </div>
+      )}
       {/* resultado jugador */}
       {reveal && !isHost && (
         <div
@@ -448,47 +448,47 @@ const questionWinners = currentRanking.filter(
             {explanation && <p className="mt-3 border-t border-white/10 pt-3 text-[15px] text-indigo-100">{explanation}</p>}
           </div>
           <div className="glass rounded-2xl p-5">
-  <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-fuchsia-300">
-    <Crown size={16} />
-    Ganador de esta pregunta
-  </p>
-
-  {questionWinners.length > 0 ? (
-    <div className="space-y-3">
-      {questionWinners.map((winner) => (
-        <div
-          key={winner.id}
-          className="pop-in flex items-center gap-3 rounded-xl bg-amber-400/15 p-3 ring-1 ring-amber-300/30"
-        >
-          <Avatar name={winner.name} size={44} />
-
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-extrabold text-white">
-              {winner.name}
+            <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-fuchsia-300">
+              <Crown size={16} />
+              Ganador de esta pregunta
             </p>
 
-            <p className="text-sm text-amber-200">
-              {winner.score.toLocaleString()} puntos
+            {questionWinners.length > 0 ? (
+              <div className="space-y-3">
+                {questionWinners.map((winner) => (
+                  <div
+                    key={winner.id}
+                    className="pop-in flex items-center gap-3 rounded-xl bg-amber-400/15 p-3 ring-1 ring-amber-300/30"
+                  >
+                    <Avatar name={winner.name} size={44} />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-lg font-extrabold text-white">
+                        {winner.name}
+                      </p>
+
+                      <p className="text-sm text-amber-200">
+                        {winner.score.toLocaleString()} puntos
+                      </p>
+                    </div>
+
+                    <Crown
+                      size={25}
+                      className="shrink-0 text-amber-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="py-4 text-center text-sm text-indigo-200">
+                Nadie respondió correctamente esta pregunta.
+              </p>
+            )}
+
+            <p className="mt-4 border-t border-white/10 pt-3 text-center text-xs text-indigo-300">
+              La clasificación general se revelará al finalizar.
             </p>
           </div>
-
-          <Crown
-            size={25}
-            className="shrink-0 text-amber-300"
-          />
-        </div>
-      ))}
-    </div>
-  ) : (
-    <p className="py-4 text-center text-sm text-indigo-200">
-      Nadie respondió correctamente esta pregunta.
-    </p>
-  )}
-
-  <p className="mt-4 border-t border-white/10 pt-3 text-center text-xs text-indigo-300">
-    La clasificación general se revelará al finalizar.
-  </p>
-</div>
         </div>
       )}
 
@@ -577,19 +577,19 @@ export function Finished({
 
   const confetti = Array.from({ length: 28 });
 
-// Revelación rápida y emocionante: 6 segundos.
-useEffect(() => {
-  const timers = [
-    window.setTimeout(() => setStage(1), 1000),
-    window.setTimeout(() => setStage(2), 2500),
-    window.setTimeout(() => setStage(3), 4000),
-    window.setTimeout(() => setStage(4), 6000),
-  ];
+  // Revelación rápida y emocionante: 6 segundos.
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => setStage(1), 1000),
+      window.setTimeout(() => setStage(2), 2500),
+      window.setTimeout(() => setStage(3), 4000),
+      window.setTimeout(() => setStage(4), 6000),
+    ];
 
-  return () => {
-    timers.forEach(window.clearTimeout);
-  };
-}, []);
+    return () => {
+      timers.forEach(window.clearTimeout);
+    };
+  }, []);
 
 
   const messages = {
@@ -658,11 +658,9 @@ useEffect(() => {
               style={{
                 left: `${(i * 37) % 100}%`,
                 background: AVATARS[i % AVATARS.length],
-                animation: `confetti ${
-                  3.5 + (i % 5)
-                }s linear ${
-                  (i % 7) * 0.35
-                }s infinite`,
+                animation: `confetti ${3.5 + (i % 5)
+                  }s linear ${(i % 7) * 0.35
+                  }s infinite`,
               }}
             />
           ))}
@@ -811,27 +809,27 @@ useEffect(() => {
           )}
 
           {!isHost && (
-  <button
-    type="button"
-    onClick={() => setShowReview((value) => !value)}
-    aria-expanded={showReview}
-    className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-bold text-emerald-950 transition hover:bg-emerald-400"
-  >
-    <BookOpen size={18} />
+            <button
+              type="button"
+              onClick={() => setShowReview((value) => !value)}
+              aria-expanded={showReview}
+              className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-bold text-emerald-950 transition hover:bg-emerald-400"
+            >
+              <BookOpen size={18} />
 
-    {showReview
-      ? lang === "en"
-        ? "Hide my review"
-        : lang === "nl"
-          ? "Mijn overzicht sluiten"
-          : "Ocultar mi repaso"
-      : lang === "en"
-        ? "Review my answers"
-        : lang === "nl"
-          ? "Mijn antwoorden bekijken"
-          : "Revisar mis respuestas"}
-  </button>
-)}
+              {showReview
+                ? lang === "en"
+                  ? "Hide my review"
+                  : lang === "nl"
+                    ? "Mijn overzicht sluiten"
+                    : "Ocultar mi repaso"
+                : lang === "en"
+                  ? "Review my answers"
+                  : lang === "nl"
+                    ? "Mijn antwoorden bekijken"
+                    : "Revisar mis respuestas"}
+            </button>
+          )}
 
           <button
             type="button"
