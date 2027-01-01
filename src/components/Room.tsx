@@ -48,6 +48,8 @@ export default function Room({
 
   const [room, setRoom] = useState<RoomData | null | undefined>(undefined);
   const [error, setError] = useState("");
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const [leavingRoom, setLeavingRoom] = useState(false);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [closingRoom, setClosingRoom] = useState(false);
   const [lang, setLang] = useState(session.lang === "both" ? "both" : session.lang);
@@ -493,21 +495,43 @@ async function confirmCloseRoom() {
   }
 }
 
-  // Salida de participantes
-  async function leave() {
-    if (!confirm("¿Salir de la sala?")) return;
+  // Mostrar la confirmación de salida.
+function leave() {
+  if (leavingRoom) return;
 
-    if (!isHost && phase === "lobby") {
-      try {
-        await remove(ref(db, `rooms/${code}/players/${uid}`));
-      } catch {
-        // Ignorar.
-      }
+  setShowLeaveConfirm(true);
+}
+
+// Confirmar la salida del participante.
+async function confirmLeave() {
+  if (leavingRoom || isHost) return;
+
+  setLeavingRoom(true);
+
+  try {
+    // En la sala de espera eliminamos al participante.
+    if (phase === "lobby") {
+      await remove(
+        ref(db, `rooms/${code}/players/${uid}`)
+      );
     }
 
+    // Durante una partida iniciada conservamos
+    // el registro para permitir la reconexión.
+    setShowLeaveConfirm(false);
     onLeave();
-  }
+  } catch (e) {
+    setError(
+      "No se pudo completar la salida. " +
+      "Comprueba tu conexión e inténtalo nuevamente."
+    );
 
+    console.error("Error al salir de la sala:", e);
+    setShowLeaveConfirm(false);
+  } finally {
+    setLeavingRoom(false);
+  }
+}
   // Exportar clasificación
   function exportCsv() {
     const quote = (value: string | number) =>
@@ -904,6 +928,95 @@ async function confirmCloseRoom() {
   </div>
 )}
 
+
+{/* Confirmación de salida del participante */}
+{showLeaveConfirm && (
+  <div
+    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+    role="presentation"
+    onMouseDown={(event) => {
+      if (
+        event.target === event.currentTarget &&
+        !leavingRoom
+      ) {
+        setShowLeaveConfirm(false);
+      }
+    }}
+  >
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="leave-room-title"
+      aria-describedby="leave-room-description"
+      className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#1b123d] p-6 text-white shadow-2xl sm:p-8"
+    >
+      {/* Icono */}
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30">
+        <DoorOpen size={32} strokeWidth={1.8} />
+      </div>
+
+      {/* Título */}
+      <h2
+        id="leave-room-title"
+        className="mt-5 text-center text-2xl font-black"
+      >
+        ¿Quieres salir de la sala?
+      </h2>
+
+      {/* Descripción */}
+      <p
+        id="leave-room-description"
+        className="mt-3 text-center text-sm leading-relaxed text-indigo-200"
+      >
+        {phase === "lobby"
+          ? "Si sales ahora, abandonarás la sala de espera. Podrás volver a participar utilizando el código de la sala."
+          : "Puedes salir y regresar mientras la sala siga disponible. Tus puntos y respuestas anteriores se conservarán."}
+      </p>
+
+      {/* Código de la sala */}
+      <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center">
+        <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+          Código de sala
+        </p>
+
+        <p className="mt-1 text-2xl font-black tracking-[0.2em] text-white">
+          {code}
+        </p>
+      </div>
+
+      {/* Botones */}
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => setShowLeaveConfirm(false)}
+          disabled={leavingRoom}
+          className="flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-50"
+        >
+          Seguir participando
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void confirmLeave()}
+          disabled={leavingRoom}
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500 disabled:opacity-50"
+        >
+          {leavingRoom ? (
+            <>
+              <Loader2 size={17} className="animate-spin" />
+              Saliendo...
+            </>
+          ) : (
+            <>
+              <DoorOpen size={17} />
+              Sí, salir
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
       {intro && (
         <div
           className="intro-overlay fixed inset-0 z-50 grid place-items-center text-center"
