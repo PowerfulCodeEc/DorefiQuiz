@@ -343,28 +343,28 @@ class MusicEngine {
   private _sfxEnabled = true;
 
   // Volúmenes independientes de música y efectos.
-private _musicVolume = this.readVolume(
-  "dorefiquiz-music-volume",
-  0.5
-);
+  private _musicVolume = this.readVolume(
+    "dorefiquiz-music-volume",
+    0.5
+  );
 
-private _sfxVolume = this.readVolume(
-  "dorefiquiz-sfx-volume",
-  0.8
-);
+  private _sfxVolume = this.readVolume(
+    "dorefiquiz-sfx-volume",
+    0.8
+  );
 
-// Leer una preferencia guardada de forma segura.
-private readVolume(key: string, defaultValue: number): number {
-  const saved = localStorage.getItem(key);
+  // Leer una preferencia guardada de forma segura.
+  private readVolume(key: string, defaultValue: number): number {
+    const saved = localStorage.getItem(key);
 
-  if (saved === null) return defaultValue;
+    if (saved === null) return defaultValue;
 
-  const value = Number(saved);
+    const value = Number(saved);
 
-  if (!Number.isFinite(value)) return defaultValue;
+    if (!Number.isFinite(value)) return defaultValue;
 
-  return Math.max(0, Math.min(1, value));
-}
+    return Math.max(0, Math.min(1, value));
+  }
 
   private listeners = new Set<() => void>();
 
@@ -385,12 +385,12 @@ private readVolume(key: string, defaultValue: number): number {
   }
 
   get musicVolume() {
-  return this._musicVolume;
-}
+    return this._musicVolume;
+  }
 
-get sfxVolume() {
-  return this._sfxVolume;
-}
+  get sfxVolume() {
+    return this._sfxVolume;
+  }
 
   subscribe(fn: () => void) {
     this.listeners.add(fn);
@@ -478,28 +478,28 @@ get sfxVolume() {
   }
 
   private applyAudioPreferences() {
-  if (!this.ctx) return;
+    if (!this.ctx) return;
 
-  const now = this.ctx.currentTime;
+    const now = this.ctx.currentTime;
 
-  // Música: interruptor y volumen independientes.
-  this.musicBus.gain.setTargetAtTime(
-    this._musicEnabled
-      ? 0.45 * this._musicVolume
-      : 0,
-    now,
-    0.05
-  );
+    // Música: interruptor y volumen independientes.
+    this.musicBus.gain.setTargetAtTime(
+      this._musicEnabled
+        ? 0.45 * this._musicVolume
+        : 0,
+      now,
+      0.05
+    );
 
-  // Efectos: interruptor y volumen independientes.
-  this.sfxBus.gain.setTargetAtTime(
-    this._sfxEnabled
-      ? 0.8 * this._sfxVolume
-      : 0,
-    now,
-    0.05
-  );
-}
+    // Efectos: interruptor y volumen independientes.
+    this.sfxBus.gain.setTargetAtTime(
+      this._sfxEnabled
+        ? 0.8 * this._sfxVolume
+        : 0,
+      now,
+      0.05
+    );
+  }
 
   setMuted(value: boolean) {
     this._muted = value;
@@ -547,40 +547,40 @@ get sfxVolume() {
   }
 
   // Cambiar el volumen de la música.
-setMusicVolume(value: number) {
-  if (!Number.isFinite(value)) return;
+  setMusicVolume(value: number) {
+    if (!Number.isFinite(value)) return;
 
-  this._musicVolume = Math.max(
-    0,
-    Math.min(1, value)
-  );
+    this._musicVolume = Math.max(
+      0,
+      Math.min(1, value)
+    );
 
-  localStorage.setItem(
-    "dorefiquiz-music-volume",
-    String(this._musicVolume)
-  );
+    localStorage.setItem(
+      "dorefiquiz-music-volume",
+      String(this._musicVolume)
+    );
 
-  this.applyAudioPreferences();
-  this.emit();
-}
+    this.applyAudioPreferences();
+    this.emit();
+  }
 
-// Cambiar el volumen de los efectos.
-setSfxVolume(value: number) {
-  if (!Number.isFinite(value)) return;
+  // Cambiar el volumen de los efectos.
+  setSfxVolume(value: number) {
+    if (!Number.isFinite(value)) return;
 
-  this._sfxVolume = Math.max(
-    0,
-    Math.min(1, value)
-  );
+    this._sfxVolume = Math.max(
+      0,
+      Math.min(1, value)
+    );
 
-  localStorage.setItem(
-    "dorefiquiz-sfx-volume",
-    String(this._sfxVolume)
-  );
+    localStorage.setItem(
+      "dorefiquiz-sfx-volume",
+      String(this._sfxVolume)
+    );
 
-  this.applyAudioPreferences();
-  this.emit();
-}
+    this.applyAudioPreferences();
+    this.emit();
+  }
 
   /* ==========================================================
      SELECCIÓN DE PISTAS
@@ -714,11 +714,11 @@ setSfxVolume(value: number) {
       this.musicBus.gain.cancelScheduledValues(now);
 
       this.musicBus.gain.setTargetAtTime(
-      this._musicEnabled
-      ? 0.45 * this._musicVolume
-      : 0,
-      now,
-      TRANSITION_SECONDS / 3
+        this._musicEnabled
+          ? 0.45 * this._musicVolume
+          : 0,
+        now,
+        TRANSITION_SECONDS / 3
       );
 
       this.startLoop();
@@ -1047,9 +1047,9 @@ setSfxVolume(value: number) {
         this.tone(
           mtof(
             chord.root +
-              36 +
-              fitted +
-              octaveBoost
+            36 +
+            fitted +
+            octaveBoost
           ),
           t,
           sd * 1.7,
@@ -1141,8 +1141,8 @@ setSfxVolume(value: number) {
         this.tone(
           mtof(
             chord.root +
-              36 +
-              melody[position]
+            36 +
+            melody[position]
           ),
           t,
           sd * 1.8,
@@ -1194,8 +1194,8 @@ setSfxVolume(value: number) {
         this.tone(
           mtof(
             chord.root +
-              24 +
-              tri[(s >> 2) % 3]
+            24 +
+            tri[(s >> 2) % 3]
           ),
           t,
           sd * 3,
@@ -1269,8 +1269,8 @@ setSfxVolume(value: number) {
       this.tone(
         mtof(
           chord.root +
-            36 +
-            [0, 4, 7][pattern[s % 8] % 3]
+          36 +
+          [0, 4, 7][pattern[s % 8] % 3]
         ),
         t,
         sd * 1.6,

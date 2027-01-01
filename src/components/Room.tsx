@@ -89,77 +89,77 @@ export default function Room({
     return () => off();
   }, [db, code]);
 
-// Registrar actividad del organizador cada 60 segundos
-useEffect(() => {
-  if (!isHost || room === null || room === undefined) return;
+  // Registrar actividad del organizador cada 60 segundos
+  useEffect(() => {
+    if (!isHost || room === null || room === undefined) return;
 
-  let active = true;
+    let active = true;
 
-  const updateActivity = async () => {
-    if (!active || document.visibilityState !== "visible") return;
+    const updateActivity = async () => {
+      if (!active || document.visibilityState !== "visible") return;
 
-    try {
-      await update(ref(db, `rooms/${code}`), {
-        lastHostActivity: serverTimestamp(),
-      });
-    } catch (error) {
-      console.warn("No se pudo actualizar la actividad:", error);
-    }
-  };
+      try {
+        await update(ref(db, `rooms/${code}`), {
+          lastHostActivity: serverTimestamp(),
+        });
+      } catch (error) {
+        console.warn("No se pudo actualizar la actividad:", error);
+      }
+    };
 
-  // Registrar actividad al entrar o recuperar la sala
-  void updateActivity();
-
-  // Actualizar cada minuto
-  const interval = window.setInterval(() => {
+    // Registrar actividad al entrar o recuperar la sala
     void updateActivity();
-  }, 60000);
 
-  // Actualizar al regresar a la pestaña
-  const handleVisibility = () => {
-    if (document.visibilityState === "visible") {
+    // Actualizar cada minuto
+    const interval = window.setInterval(() => {
       void updateActivity();
-    }
-  };
+    }, 60000);
 
-  document.addEventListener("visibilitychange", handleVisibility);
+    // Actualizar al regresar a la pestaña
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void updateActivity();
+      }
+    };
 
-  return () => {
-    active = false;
-    window.clearInterval(interval);
-    document.removeEventListener("visibilitychange", handleVisibility);
-  };
-}, [db, code, isHost, room !== null && room !== undefined]);
+    document.addEventListener("visibilitychange", handleVisibility);
 
-// Configuración inicial de audio según el rol.
-useEffect(() => {
-  const preferenceKey = isHost
-    ? "dorefiquiz-host-music"
-    : "dorefiquiz-player-music";
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [db, code, isHost, room !== null && room !== undefined]);
 
-  const savedPreference =
-    localStorage.getItem(preferenceKey);
+  // Configuración inicial de audio según el rol.
+  useEffect(() => {
+    const preferenceKey = isHost
+      ? "dorefiquiz-host-music"
+      : "dorefiquiz-player-music";
 
-  // Organizador: música activada por defecto.
-  // Participante: música desactivada por defecto.
-  const musicEnabled =
-    savedPreference === null
-      ? isHost
-      : savedPreference === "1";
+    const savedPreference =
+      localStorage.getItem(preferenceKey);
 
-  music.setMusicEnabled(musicEnabled);
+    // Organizador: música activada por defecto.
+    // Participante: música desactivada por defecto.
+    const musicEnabled =
+      savedPreference === null
+        ? isHost
+        : savedPreference === "1";
 
-  // Los efectos están activados por defecto,
-  // pero se respeta la elección guardada.
-  const savedEffects = localStorage.getItem(
-    "dorefiquiz-sfx-enabled"
-  );
+    music.setMusicEnabled(musicEnabled);
 
-  music.setSfxEnabled(savedEffects !== "0");
+    // Los efectos están activados por defecto,
+    // pero se respeta la elección guardada.
+    const savedEffects = localStorage.getItem(
+      "dorefiquiz-sfx-enabled"
+    );
 
-  // Música y efectos se controlan por separado.
-// No modificamos el silencio general guardado.
-}, [isHost]);
+    music.setSfxEnabled(savedEffects !== "0");
+
+    // Música y efectos se controlan por separado.
+    // No modificamos el silencio general guardado.
+  }, [isHost]);
 
   // Desbloquear audio
   useEffect(() => {
@@ -421,7 +421,7 @@ useEffect(() => {
               } catch (e) {
                 setError(
                   "Error de puntuación: " +
-                    (e instanceof Error ? e.message : String(e))
+                  (e instanceof Error ? e.message : String(e))
                 );
               }
             })
@@ -464,74 +464,74 @@ useEffect(() => {
   }
 
   // Abrir la confirmación de cierre.
-function closeRoom() {
-  if (!isHost || closingRoom) return;
+  function closeRoom() {
+    if (!isHost || closingRoom) return;
 
-  setShowCloseConfirm(true);
-}
-
-// Confirmar y eliminar definitivamente la sala.
-async function confirmCloseRoom() {
-  if (!isHost || closingRoom) return;
-
-  setClosingRoom(true);
-
-  try {
-    await remove(ref(db, `rooms/${code}`));
-
-    music.setScene("off");
-
-    setShowCloseConfirm(false);
-    onClosed();
-  } catch (e) {
-    setError(
-      "No se pudo cerrar la sala: " +
-        (e instanceof Error ? e.message : String(e))
-    );
-
-    setShowCloseConfirm(false);
-  } finally {
-    setClosingRoom(false);
+    setShowCloseConfirm(true);
   }
-}
+
+  // Confirmar y eliminar definitivamente la sala.
+  async function confirmCloseRoom() {
+    if (!isHost || closingRoom) return;
+
+    setClosingRoom(true);
+
+    try {
+      await remove(ref(db, `rooms/${code}`));
+
+      music.setScene("off");
+
+      setShowCloseConfirm(false);
+      onClosed();
+    } catch (e) {
+      setError(
+        "No se pudo cerrar la sala: " +
+        (e instanceof Error ? e.message : String(e))
+      );
+
+      setShowCloseConfirm(false);
+    } finally {
+      setClosingRoom(false);
+    }
+  }
 
   // Mostrar la confirmación de salida.
-function leave() {
-  if (leavingRoom) return;
+  function leave() {
+    if (leavingRoom) return;
 
-  setShowLeaveConfirm(true);
-}
-
-// Confirmar la salida del participante.
-async function confirmLeave() {
-  if (leavingRoom || isHost) return;
-
-  setLeavingRoom(true);
-
-  try {
-    // En la sala de espera eliminamos al participante.
-    if (phase === "lobby") {
-      await remove(
-        ref(db, `rooms/${code}/players/${uid}`)
-      );
-    }
-
-    // Durante una partida iniciada conservamos
-    // el registro para permitir la reconexión.
-    setShowLeaveConfirm(false);
-    onLeave();
-  } catch (e) {
-    setError(
-      "No se pudo completar la salida. " +
-      "Comprueba tu conexión e inténtalo nuevamente."
-    );
-
-    console.error("Error al salir de la sala:", e);
-    setShowLeaveConfirm(false);
-  } finally {
-    setLeavingRoom(false);
+    setShowLeaveConfirm(true);
   }
-}
+
+  // Confirmar la salida del participante.
+  async function confirmLeave() {
+    if (leavingRoom || isHost) return;
+
+    setLeavingRoom(true);
+
+    try {
+      // En la sala de espera eliminamos al participante.
+      if (phase === "lobby") {
+        await remove(
+          ref(db, `rooms/${code}/players/${uid}`)
+        );
+      }
+
+      // Durante una partida iniciada conservamos
+      // el registro para permitir la reconexión.
+      setShowLeaveConfirm(false);
+      onLeave();
+    } catch (e) {
+      setError(
+        "No se pudo completar la salida. " +
+        "Comprueba tu conexión e inténtalo nuevamente."
+      );
+
+      console.error("Error al salir de la sala:", e);
+      setShowLeaveConfirm(false);
+    } finally {
+      setLeavingRoom(false);
+    }
+  }
   // Exportar clasificación
   function exportCsv() {
     const quote = (value: string | number) =>
@@ -562,9 +562,9 @@ async function confirmLeave() {
       ...(isHost
         ? {}
         : {
-            uid,
-            participantName: session.name,
-          }),
+          uid,
+          participantName: session.name,
+        }),
     });
   }
 
@@ -631,18 +631,18 @@ async function confirmLeave() {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 pb-6 pt-4">
         <header className="mb-4 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:flex-nowrap">
           <div className="min-w-0">
-  <Logo dark />
-</div>
+            <Logo dark />
+          </div>
 
           <div className="glass flex min-w-0 items-center justify-center gap-2 rounded-xl px-2 py-2 text-sm sm:px-3.5">
-  <span className="hidden font-semibold text-indigo-200 sm:inline">
-    {t.pinShare}
-  </span>
+            <span className="hidden font-semibold text-indigo-200 sm:inline">
+              {t.pinShare}
+            </span>
 
-  <span className="text-base font-black tracking-[0.12em] sm:text-lg sm:tracking-[0.2em]">
-    {code}
-  </span>
-</div>
+            <span className="text-base font-black tracking-[0.12em] sm:text-lg sm:tracking-[0.2em]">
+              {code}
+            </span>
+          </div>
 
           <div className="glass hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold sm:flex">
             <Users size={16} className="text-fuchsia-300" />
@@ -661,14 +661,14 @@ async function confirmLeave() {
           </span>
 
           {inGame && (
-  <span className="flex w-fit justify-self-start items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-emerald-200 sm:gap-2 sm:px-3 sm:text-xs">
-    <span className="relative flex h-2 w-2 shrink-0">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-    </span>
-    LIVE
-  </span>
-)}
+            <span className="flex w-fit justify-self-start items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-emerald-200 sm:gap-2 sm:px-3 sm:text-xs">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              LIVE
+            </span>
+          )}
 
           <div className="col-span-2 flex flex-wrap items-center justify-center gap-2 sm:ml-auto sm:flex-nowrap">
 
@@ -796,229 +796,229 @@ async function confirmLeave() {
 
         {phase === "finished" && (
           <Finished
-  ranked={ranked}
-  uid={uid}
-  isHost={isHost}
-  t={t}
-  room={room}
-  lang={lang}
-  onExport={exportCsv}
-  onExportPdf={exportPdf}
-  onLeave={isHost ? closeRoom : leave}
-/>
+            ranked={ranked}
+            uid={uid}
+            isHost={isHost}
+            t={t}
+            room={room}
+            lang={lang}
+            onExport={exportCsv}
+            onExportPdf={exportPdf}
+            onLeave={isHost ? closeRoom : leave}
+          />
         )}
       </div>
 
       {/* Confirmación de cierre definitivo */}
-{showCloseConfirm && (
-  <div
-    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
-    role="presentation"
-    onMouseDown={(event) => {
-      if (
-        event.target === event.currentTarget &&
-        !closingRoom
-      ) {
-        setShowCloseConfirm(false);
-      }
-    }}
-  >
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="close-room-title"
-      aria-describedby="close-room-description"
-      className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1b123d] p-6 text-white shadow-2xl sm:p-8"
-    >
-      {/* Icono de advertencia */}
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/20">
-        <AlertTriangle
-          size={32}
-          strokeWidth={1.8}
-        />
-      </div>
+      {showCloseConfirm && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !closingRoom
+            ) {
+              setShowCloseConfirm(false);
+            }
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="close-room-title"
+            aria-describedby="close-room-description"
+            className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1b123d] p-6 text-white shadow-2xl sm:p-8"
+          >
+            {/* Icono de advertencia */}
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/20">
+              <AlertTriangle
+                size={32}
+                strokeWidth={1.8}
+              />
+            </div>
 
-      {/* Título */}
-      <h2
-        id="close-room-title"
-        className="mt-5 text-center text-2xl font-black"
-      >
-        ¿Finalizar y cerrar la sala?
-      </h2>
-
-      {/* Descripción */}
-      <p
-        id="close-room-description"
-        className="mt-3 text-center text-sm leading-relaxed text-indigo-200"
-      >
-        Estás a punto de cerrar esta partida y eliminar
-        permanentemente toda su información.
-      </p>
-
-      {/* Datos que se eliminarán */}
-      <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <p className="mb-3 text-sm font-bold text-white">
-          Se eliminarán permanentemente:
-        </p>
-
-        <ul className="space-y-2 text-sm text-indigo-100">
-          {[
-            "El cuestionario",
-            "Los participantes",
-            "Las respuestas",
-            "Las puntuaciones",
-          ].map((item) => (
-            <li
-              key={item}
-              className="flex items-center gap-3"
+            {/* Título */}
+            <h2
+              id="close-room-title"
+              className="mt-5 text-center text-2xl font-black"
             >
-              <Trash2
-                size={15}
-                className="shrink-0 text-rose-400"
-              />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
+              ¿Finalizar y cerrar la sala?
+            </h2>
 
-      {/* Recordatorio importante */}
-      <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-4">
-        <p className="text-sm leading-relaxed text-amber-100">
-          <strong>Antes de continuar:</strong>{" "}
-          asegúrate de descargar los reportes PDF o CSV.
-          Esta acción no se puede deshacer.
-        </p>
-      </div>
+            {/* Descripción */}
+            <p
+              id="close-room-description"
+              className="mt-3 text-center text-sm leading-relaxed text-indigo-200"
+            >
+              Estás a punto de cerrar esta partida y eliminar
+              permanentemente toda su información.
+            </p>
 
-      {/* Botones de acción */}
-      <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
-        {/* Cancelar */}
-        <button
-          type="button"
-          onClick={() => setShowCloseConfirm(false)}
-          disabled={closingRoom}
-          className="flex-1 rounded-xl border border-white/15 bg-white/10 px-5 py-3 font-bold text-white transition hover:bg-white/15 disabled:opacity-50"
+            {/* Datos que se eliminarán */}
+            <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+              <p className="mb-3 text-sm font-bold text-white">
+                Se eliminarán permanentemente:
+              </p>
+
+              <ul className="space-y-2 text-sm text-indigo-100">
+                {[
+                  "El cuestionario",
+                  "Los participantes",
+                  "Las respuestas",
+                  "Las puntuaciones",
+                ].map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-3"
+                  >
+                    <Trash2
+                      size={15}
+                      className="shrink-0 text-rose-400"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Recordatorio importante */}
+            <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-4">
+              <p className="text-sm leading-relaxed text-amber-100">
+                <strong>Antes de continuar:</strong>{" "}
+                asegúrate de descargar los reportes PDF o CSV.
+                Esta acción no se puede deshacer.
+              </p>
+            </div>
+
+            {/* Botones de acción */}
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
+              {/* Cancelar */}
+              <button
+                type="button"
+                onClick={() => setShowCloseConfirm(false)}
+                disabled={closingRoom}
+                className="flex-1 rounded-xl border border-white/15 bg-white/10 px-5 py-3 font-bold text-white transition hover:bg-white/15 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+
+              {/* Confirmar eliminación */}
+              <button
+                type="button"
+                onClick={() => void confirmCloseRoom()}
+                disabled={closingRoom}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 font-bold text-white transition hover:bg-rose-500 disabled:opacity-50"
+              >
+                {closingRoom ? (
+                  <>
+                    <Loader2
+                      size={18}
+                      className="animate-spin"
+                    />
+                    Cerrando...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={18} />
+                    Sí, finalizar y eliminar
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {/* Confirmación de salida del participante */}
+      {showLeaveConfirm && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !leavingRoom
+            ) {
+              setShowLeaveConfirm(false);
+            }
+          }}
         >
-          Cancelar
-        </button>
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="leave-room-title"
+            aria-describedby="leave-room-description"
+            className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#1b123d] p-6 text-white shadow-2xl sm:p-8"
+          >
+            {/* Icono */}
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30">
+              <DoorOpen size={32} strokeWidth={1.8} />
+            </div>
 
-        {/* Confirmar eliminación */}
-        <button
-          type="button"
-          onClick={() => void confirmCloseRoom()}
-          disabled={closingRoom}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 font-bold text-white transition hover:bg-rose-500 disabled:opacity-50"
-        >
-          {closingRoom ? (
-            <>
-              <Loader2
-                size={18}
-                className="animate-spin"
-              />
-              Cerrando...
-            </>
-          ) : (
-            <>
-              <Trash2 size={18} />
-              Sí, finalizar y eliminar
-            </>
-          )}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+            {/* Título */}
+            <h2
+              id="leave-room-title"
+              className="mt-5 text-center text-2xl font-black"
+            >
+              ¿Quieres salir de la sala?
+            </h2>
 
+            {/* Descripción */}
+            <p
+              id="leave-room-description"
+              className="mt-3 text-center text-sm leading-relaxed text-indigo-200"
+            >
+              {phase === "lobby"
+                ? "Si sales ahora, abandonarás la sala de espera. Podrás volver a participar utilizando el código de la sala."
+                : "Puedes salir y regresar mientras la sala siga disponible. Tus puntos y respuestas anteriores se conservarán."}
+            </p>
 
-{/* Confirmación de salida del participante */}
-{showLeaveConfirm && (
-  <div
-    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
-    role="presentation"
-    onMouseDown={(event) => {
-      if (
-        event.target === event.currentTarget &&
-        !leavingRoom
-      ) {
-        setShowLeaveConfirm(false);
-      }
-    }}
-  >
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="leave-room-title"
-      aria-describedby="leave-room-description"
-      className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#1b123d] p-6 text-white shadow-2xl sm:p-8"
-    >
-      {/* Icono */}
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30">
-        <DoorOpen size={32} strokeWidth={1.8} />
-      </div>
+            {/* Código de la sala */}
+            <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                Código de sala
+              </p>
 
-      {/* Título */}
-      <h2
-        id="leave-room-title"
-        className="mt-5 text-center text-2xl font-black"
-      >
-        ¿Quieres salir de la sala?
-      </h2>
+              <p className="mt-1 text-2xl font-black tracking-[0.2em] text-white">
+                {code}
+              </p>
+            </div>
 
-      {/* Descripción */}
-      <p
-        id="leave-room-description"
-        className="mt-3 text-center text-sm leading-relaxed text-indigo-200"
-      >
-        {phase === "lobby"
-          ? "Si sales ahora, abandonarás la sala de espera. Podrás volver a participar utilizando el código de la sala."
-          : "Puedes salir y regresar mientras la sala siga disponible. Tus puntos y respuestas anteriores se conservarán."}
-      </p>
+            {/* Botones */}
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setShowLeaveConfirm(false)}
+                disabled={leavingRoom}
+                className="flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-50"
+              >
+                Seguir participando
+              </button>
 
-      {/* Código de la sala */}
-      <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center">
-        <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-          Código de sala
-        </p>
-
-        <p className="mt-1 text-2xl font-black tracking-[0.2em] text-white">
-          {code}
-        </p>
-      </div>
-
-      {/* Botones */}
-      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => setShowLeaveConfirm(false)}
-          disabled={leavingRoom}
-          className="flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-50"
-        >
-          Seguir participando
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void confirmLeave()}
-          disabled={leavingRoom}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500 disabled:opacity-50"
-        >
-          {leavingRoom ? (
-            <>
-              <Loader2 size={17} className="animate-spin" />
-              Saliendo...
-            </>
-          ) : (
-            <>
-              <DoorOpen size={17} />
-              Sí, salir
-            </>
-          )}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+              <button
+                type="button"
+                onClick={() => void confirmLeave()}
+                disabled={leavingRoom}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500 disabled:opacity-50"
+              >
+                {leavingRoom ? (
+                  <>
+                    <Loader2 size={17} className="animate-spin" />
+                    Saliendo...
+                  </>
+                ) : (
+                  <>
+                    <DoorOpen size={17} />
+                    Sí, salir
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {intro && (
         <div
           className="intro-overlay fixed inset-0 z-50 grid place-items-center text-center"
