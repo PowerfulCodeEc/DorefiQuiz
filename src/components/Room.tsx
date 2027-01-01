@@ -14,7 +14,10 @@ import {
   Users,
   Maximize,
   Minimize,
+  AlertTriangle,
+  Trash2,
 } from "lucide-react";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Backend } from "../lib/firebase";
 import { strings } from "../lib/i18n";
@@ -45,6 +48,8 @@ export default function Room({
 
   const [room, setRoom] = useState<RoomData | null | undefined>(undefined);
   const [error, setError] = useState("");
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [closingRoom, setClosingRoom] = useState(false);
   const [lang, setLang] = useState(session.lang === "both" ? "both" : session.lang);
   const [now, setNow] = useState(serverNow);
   const [intro, setIntro] = useState(true);
@@ -456,34 +461,37 @@ useEffect(() => {
     }
   }
 
-  // Cierre definitivo
-  async function closeRoom() {
-    if (!isHost) return;
+  // Abrir la confirmación de cierre.
+function closeRoom() {
+  if (!isHost || closingRoom) return;
 
-    const confirmed = window.confirm(
-      "¿Deseas finalizar y cerrar esta sala?\n\n" +
-        "Se eliminarán permanentemente:\n" +
-        "• El cuestionario\n" +
-        "• Los participantes\n" +
-        "• Las respuestas\n" +
-        "• Las puntuaciones\n\n" +
-        "Asegúrate de descargar los reportes antes de continuar.\n\n" +
-        "Esta acción no se puede deshacer."
+  setShowCloseConfirm(true);
+}
+
+// Confirmar y eliminar definitivamente la sala.
+async function confirmCloseRoom() {
+  if (!isHost || closingRoom) return;
+
+  setClosingRoom(true);
+
+  try {
+    await remove(ref(db, `rooms/${code}`));
+
+    music.setScene("off");
+
+    setShowCloseConfirm(false);
+    onClosed();
+  } catch (e) {
+    setError(
+      "No se pudo cerrar la sala: " +
+        (e instanceof Error ? e.message : String(e))
     );
 
-    if (!confirmed) return;
-
-    try {
-      await remove(ref(db, `rooms/${code}`));
-      music.setScene("off");
-      onClosed();
-    } catch (e) {
-      setError(
-        "No se pudo cerrar la sala: " +
-          (e instanceof Error ? e.message : String(e))
-      );
-    }
+    setShowCloseConfirm(false);
+  } finally {
+    setClosingRoom(false);
   }
+}
 
   // Salida de participantes
   async function leave() {
@@ -766,6 +774,127 @@ useEffect(() => {
           />
         )}
       </div>
+
+      {/* Confirmación de cierre definitivo */}
+{showCloseConfirm && (
+  <div
+    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+    role="presentation"
+    onMouseDown={(event) => {
+      if (
+        event.target === event.currentTarget &&
+        !closingRoom
+      ) {
+        setShowCloseConfirm(false);
+      }
+    }}
+  >
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="close-room-title"
+      aria-describedby="close-room-description"
+      className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1b123d] p-6 text-white shadow-2xl sm:p-8"
+    >
+      {/* Icono de advertencia */}
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/20">
+        <AlertTriangle
+          size={32}
+          strokeWidth={1.8}
+        />
+      </div>
+
+      {/* Título */}
+      <h2
+        id="close-room-title"
+        className="mt-5 text-center text-2xl font-black"
+      >
+        ¿Finalizar y cerrar la sala?
+      </h2>
+
+      {/* Descripción */}
+      <p
+        id="close-room-description"
+        className="mt-3 text-center text-sm leading-relaxed text-indigo-200"
+      >
+        Estás a punto de cerrar esta partida y eliminar
+        permanentemente toda su información.
+      </p>
+
+      {/* Datos que se eliminarán */}
+      <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <p className="mb-3 text-sm font-bold text-white">
+          Se eliminarán permanentemente:
+        </p>
+
+        <ul className="space-y-2 text-sm text-indigo-100">
+          {[
+            "El cuestionario",
+            "Los participantes",
+            "Las respuestas",
+            "Las puntuaciones",
+          ].map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-3"
+            >
+              <Trash2
+                size={15}
+                className="shrink-0 text-rose-400"
+              />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Recordatorio importante */}
+      <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-4">
+        <p className="text-sm leading-relaxed text-amber-100">
+          <strong>Antes de continuar:</strong>{" "}
+          asegúrate de descargar los reportes PDF o CSV.
+          Esta acción no se puede deshacer.
+        </p>
+      </div>
+
+      {/* Botones de acción */}
+      <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
+        {/* Cancelar */}
+        <button
+          type="button"
+          onClick={() => setShowCloseConfirm(false)}
+          disabled={closingRoom}
+          className="flex-1 rounded-xl border border-white/15 bg-white/10 px-5 py-3 font-bold text-white transition hover:bg-white/15 disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+
+        {/* Confirmar eliminación */}
+        <button
+          type="button"
+          onClick={() => void confirmCloseRoom()}
+          disabled={closingRoom}
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 font-bold text-white transition hover:bg-rose-500 disabled:opacity-50"
+        >
+          {closingRoom ? (
+            <>
+              <Loader2
+                size={18}
+                className="animate-spin"
+              />
+              Cerrando...
+            </>
+          ) : (
+            <>
+              <Trash2 size={18} />
+              Sí, finalizar y eliminar
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
       {intro && (
         <div
