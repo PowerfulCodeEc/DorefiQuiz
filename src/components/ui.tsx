@@ -211,12 +211,23 @@ useEffect(() => {
 
       {/* Panel de configuración */}
       {open && (
-        <div
-          className="glass absolute right-0 top-12 z-50 w-72 rounded-2xl p-4 text-white shadow-2xl"
-          style={{
-            background: "rgba(20,12,60,0.96)",
-          }}
-        >
+  <div
+    className="
+      glass
+      fixed left-1/2 top-1/2 z-[100]
+      w-[calc(100vw-32px)] max-w-sm
+      max-h-[85dvh] overflow-y-auto
+      -translate-x-1/2 -translate-y-1/2
+      rounded-2xl p-5 text-white shadow-2xl
+      sm:absolute sm:left-auto sm:right-0 sm:top-12
+      sm:w-72 sm:max-w-none sm:max-h-none
+      sm:translate-x-0 sm:translate-y-0
+    "
+    style={{
+      background: "rgba(20,12,60,0.98)",
+    }}
+  >
+
           <h3 className="mb-5 text-sm font-extrabold">
             Configuración de audio
           </h3>
