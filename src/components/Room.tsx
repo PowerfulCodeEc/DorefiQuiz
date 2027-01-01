@@ -796,14 +796,16 @@ async function confirmLeave() {
 
         {phase === "finished" && (
           <Finished
-            ranked={ranked}
-            uid={uid}
-            isHost={isHost}
-            t={t}
-            onExport={exportCsv}
-            onExportPdf={exportPdf}
-            onLeave={isHost ? closeRoom : leave}
-          />
+  ranked={ranked}
+  uid={uid}
+  isHost={isHost}
+  t={t}
+  room={room}
+  lang={lang}
+  onExport={exportCsv}
+  onExportPdf={exportPdf}
+  onLeave={isHost ? closeRoom : leave}
+/>
         )}
       </div>
 

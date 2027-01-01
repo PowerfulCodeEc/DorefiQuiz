@@ -1,6 +1,19 @@
 import { QRCodeSVG } from "qrcode.react";
 import clsx from "clsx";
-import { Check, Copy, Crown, Download, Flag, Link2, Play, SkipForward, Users, X, Zap } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Crown,
+  Download,
+  Flag,
+  Link2,
+  Play,
+  SkipForward,
+  Users,
+  X,
+  Zap,
+  BookOpen,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Strings } from "../lib/i18n";
 import { LETTERS, type Letter, type Question } from "../lib/quiz";
@@ -13,6 +26,7 @@ import {
 } from "../lib/room";
 import { COLORS, SHAPES } from "./QuestionEditor";
 import { Equalizer } from "./ui";
+import ReviewAnswers from "./ReviewAnswers";
 
 type Ranked = { id: string; name: string; score: number };
 
@@ -539,6 +553,8 @@ export function Finished({
   onExport,
   onExportPdf,
   onLeave,
+  room,
+  lang,
 }: {
   ranked: Ranked[];
   uid: string;
@@ -547,8 +563,11 @@ export function Finished({
   onExport: () => void;
   onExportPdf: () => void;
   onLeave: () => void;
+  room: RoomData;
+  lang: string;
 }) {
   const [stage, setStage] = useState(0);
+  const [showReview, setShowReview] = useState(false);
 
   const top = ranked.slice(0, 3);
 
@@ -791,6 +810,29 @@ useEffect(() => {
             </button>
           )}
 
+          {!isHost && (
+  <button
+    type="button"
+    onClick={() => setShowReview((value) => !value)}
+    aria-expanded={showReview}
+    className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-bold text-emerald-950 transition hover:bg-emerald-400"
+  >
+    <BookOpen size={18} />
+
+    {showReview
+      ? lang === "en"
+        ? "Hide my review"
+        : lang === "nl"
+          ? "Mijn overzicht sluiten"
+          : "Ocultar mi repaso"
+      : lang === "en"
+        ? "Review my answers"
+        : lang === "nl"
+          ? "Mijn antwoorden bekijken"
+          : "Revisar mis respuestas"}
+  </button>
+)}
+
           <button
             type="button"
             onClick={onExportPdf}
@@ -809,6 +851,17 @@ useEffect(() => {
           >
             {t.leave}
           </button>
+        </div>
+      )}
+
+      {/* Repaso interactivo del participante */}
+      {stage >= 4 && showReview && !isHost && (
+        <div className="relative z-10 mt-8 w-full">
+          <ReviewAnswers
+            room={room}
+            uid={uid}
+            lang={lang}
+          />
         </div>
       )}
     </div>
