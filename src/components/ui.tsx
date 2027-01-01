@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Music2, VolumeX } from "lucide-react";
+import { Music2, VolumeX, RotateCcw } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -84,8 +84,6 @@ export function Field({ label, hint, children, className }: { label: string; hin
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <section className={clsx("rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(30,40,100,0.06)] sm:p-6", className)}>{children}</section>;
 }
-
-/* ----- Estado reactivo del motor de audio ----- */
 
 /* ----- Estado reactivo del motor de audio ----- */
 
@@ -180,6 +178,33 @@ useEffect(() => {
       enabled ? "1" : "0"
     );
   };
+
+  // Restablecer las preferencias de audio.
+const resetAudioSettings = () => {
+  // Música según el tipo de usuario.
+  music.setMusicEnabled(isHost);
+
+  // Efectos activados.
+  music.setSfxEnabled(true);
+
+  // Volúmenes recomendados.
+  music.setMusicVolume(0.5);
+  music.setSfxVolume(0.8);
+
+  // Quitar el silencio general antiguo.
+  music.setMuted(false);
+
+  // Guardar las preferencias.
+  localStorage.setItem(
+    preferenceKey,
+    isHost ? "1" : "0"
+  );
+
+  localStorage.setItem(
+    "dorefiquiz-sfx-enabled",
+    "1"
+  );
+};
 
   return (
   <div ref={panelRef} className="relative">
@@ -375,6 +400,19 @@ useEffect(() => {
               />
             </div>
           </div>
+
+          {/* Restablecer preferencias de audio */}
+<div className="mt-5 border-t border-white/10 pt-4">
+  <button
+    type="button"
+    onClick={resetAudioSettings}
+    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-indigo-100 transition hover:bg-white/10"
+    title="Restablecer la configuración de audio"
+  >
+    <RotateCcw size={15} />
+    Restablecer valores
+  </button>
+</div>
 
           {/* Información */}
           <p className="mt-5 border-t border-white/10 pt-3 text-xs leading-relaxed text-indigo-200">
