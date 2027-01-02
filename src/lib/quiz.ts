@@ -1,3 +1,4 @@
+import type { UILang } from "./i18n";
 export const LETTERS = ["A", "B", "C", "D"] as const;
 export type Letter = (typeof LETTERS)[number];
 export const TIMES = [10, 15, 20, 30, 60];
@@ -66,13 +67,76 @@ export function parseLangs(extra: string): string[] {
   return ["ES", "EN", ...new Set(valid.filter((x) => x !== "ES" && x !== "EN"))];
 }
 
-export function langsError(extra: string): string | null {
+const validationTranslations = {
+  es: {
+    invalidLanguages:
+      "Usa códigos de dos letras, por ejemplo NL, PT, FR.",
+    titleRequired: "Escribe un título para el cuestionario.",
+    titleTooLong: "El título no puede superar 100 caracteres.",
+    questionsRequired: "Añade al menos una pregunta.",
+    tooManyQuestions: "Máximo 100 preguntas.",
+    missingQuestion: (n: number, code: string) =>
+      `Pregunta ${n}: falta el enunciado en ${code}.`,
+    missingAnswers: (n: number, code: string) =>
+      `Pregunta ${n}: faltan respuestas en ${code}.`,
+    invalidLine: (n: number, code: string) =>
+      `Pregunta ${n} (${code}): una sola línea por campo y sin "---".`,
+    textTooLong: (n: number, code: string) =>
+      `Pregunta ${n} (${code}): texto demasiado largo.`,
+  },
+
+  en: {
+    invalidLanguages:
+      "Use two-letter language codes, such as NL, PT, FR.",
+    titleRequired: "Enter a title for the quiz.",
+    titleTooLong: "The title cannot exceed 100 characters.",
+    questionsRequired: "Add at least one question.",
+    tooManyQuestions: "Maximum 100 questions.",
+    missingQuestion: (n: number, code: string) =>
+      `Question ${n}: the question text is missing in ${code}.`,
+    missingAnswers: (n: number, code: string) =>
+      `Question ${n}: some answers are missing in ${code}.`,
+    invalidLine: (n: number, code: string) =>
+      `Question ${n} (${code}): use one line per field and do not use "---".`,
+    textTooLong: (n: number, code: string) =>
+      `Question ${n} (${code}): text is too long.`,
+  },
+
+  nl: {
+    invalidLanguages:
+      "Gebruik taalcodes van twee letters, zoals NL, PT, FR.",
+    titleRequired: "Voer een titel voor de quiz in.",
+    titleTooLong: "De titel mag maximaal 100 tekens bevatten.",
+    questionsRequired: "Voeg minstens één vraag toe.",
+    tooManyQuestions: "Maximaal 100 vragen.",
+    missingQuestion: (n: number, code: string) =>
+      `Vraag ${n}: de vraagtekst ontbreekt in ${code}.`,
+    missingAnswers: (n: number, code: string) =>
+      `Vraag ${n}: er ontbreken antwoorden in ${code}.`,
+    invalidLine: (n: number, code: string) =>
+      `Vraag ${n} (${code}): gebruik één regel per veld en niet "---".`,
+    textTooLong: (n: number, code: string) =>
+      `Vraag ${n} (${code}): de tekst is te lang.`,
+  },
+};
+
+export function langsError(
+  extra: string,
+  lang: UILang = "es",
+): string | null {
   const raw = extra
     .toUpperCase()
     .split(/[,\s]+/)
     .map((x) => x.trim())
     .filter(Boolean);
-  return raw.some((x) => !/^[A-Z]{2}$/.test(x)) ? "Usa códigos de dos letras, por ejemplo NL, PT, FR" : null;
+
+  const invalid = raw.some(
+    (x) => !/^[A-Z]{2}$/.test(x),
+  );
+
+  return invalid
+    ? validationTranslations[lang].invalidLanguages
+    : null;
 }
 
 export function blankQuestion(codes: string[], time: number): Question {
@@ -227,43 +291,118 @@ export function langStatus(q: Question, code: string): "complete" | "partial" | 
   return filled === 5 ? "complete" : "partial";
 }
 
-export function validateDraft(d: QuizDraft): Validation {
+export function validateDraft(
+  d: QuizDraft,
+  lang: UILang = "es",
+): Validation {
+  const vt = validationTranslations[lang];
   const errors: string[] = [];
-  const le = langsError(d.extraLangs);
-  if (le) errors.push(le);
+
+  const le = langsError(d.extraLangs, lang);
+
+  if (le) {
+    errors.push(le);
+  }
+
   const codes = parseLangs(d.extraLangs);
   const title = d.title.trim();
-  if (!title) errors.push("Escribe un título para el cuestionario.");
-  if (title.length > 100) errors.push("El título no puede superar 100 caracteres.");
-  if (!d.questions.length) errors.push("Añade al menos una pregunta.");
-  if (d.questions.length > 100) errors.push("Máximo 100 preguntas.");
+
+  if (!title) {
+    errors.push(vt.titleRequired);
+  }
+
+  if (title.length > 100) {
+    errors.push(vt.titleTooLong);
+  }
+
+  if (!d.questions.length) {
+    errors.push(vt.questionsRequired);
+  }
+
+  if (d.questions.length > 100) {
+    errors.push(vt.tooManyQuestions);
+  }
 
   d.questions.forEach((q, i) => {
     const n = i + 1;
+
     for (const code of codes) {
       const t = q.t[code] || emptyTranslation();
-      const anyFilled = [t.q, t.A, t.B, t.C, t.D].some((v) => v.trim());
+
+      const anyFilled = [
+        t.q,
+        t.A,
+        t.B,
+        t.C,
+        t.D,
+      ].some((v) => v.trim());
+
       const required = code === "ES" || anyFilled;
+
       if (!required) continue;
-      if (!t.q.trim()) errors.push(`Pregunta ${n}: falta el enunciado en ${code}.`);
-      else if (!LETTERS.every((k) => t[k].trim())) errors.push(`Pregunta ${n}: faltan respuestas en ${code}.`);
-      for (const v of [t.q, ...LETTERS.map((k) => t[k]), t.explanation]) {
+
+      if (!t.q.trim()) {
+        errors.push(vt.missingQuestion(n, code));
+      } else if (!LETTERS.every((k) => t[k].trim())) {
+        errors.push(vt.missingAnswers(n, code));
+      }
+
+      for (const v of [
+        t.q,
+        ...LETTERS.map((k) => t[k]),
+        t.explanation,
+      ]) {
         if (v.includes("\n") || v.trim() === "---") {
-          errors.push(`Pregunta ${n} (${code}): una sola línea por campo y sin "---".`);
+          errors.push(vt.invalidLine(n, code));
           break;
         }
       }
-      if (t.q.length > 500 || t.explanation.length > 1000) errors.push(`Pregunta ${n} (${code}): texto demasiado largo.`);
+
+      if (
+        t.q.length > 500 ||
+        t.explanation.length > 1000
+      ) {
+        errors.push(vt.textTooLong(n, code));
+      }
     }
   });
 
-  if (errors.length) return { ok: false, errors: [...new Set(errors)] };
+  if (errors.length) {
+    return {
+      ok: false,
+      errors: [...new Set(errors)],
+    };
+  }
+
   const questions: Question[] = d.questions.map((q) => {
     const t: Record<string, Translation> = {};
-    for (const c of codes) t[c] = { ...emptyTranslation(), ...(q.t[c] || {}) };
-    return { t, correct: q.correct, time: Number(q.time) };
+
+    for (const c of codes) {
+      t[c] = {
+        ...emptyTranslation(),
+        ...(q.t[c] || {}),
+      };
+    }
+
+    return {
+      t,
+      correct: q.correct,
+      time: Number(q.time),
+    };
   });
-  return { ok: true, errors: [], data: { title, description: d.description.trim(), time: d.time, order: d.order, codes, questions } };
+
+  return {
+    ok: true,
+    errors: [],
+    data: {
+      title,
+      description: d.description.trim(),
+      time: d.time,
+      order: d.order,
+      codes,
+      questions,
+    },
+  };
 }
 
 export function shuffle<T>(arr: T[]): T[] {

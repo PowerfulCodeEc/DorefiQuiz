@@ -345,8 +345,9 @@ export default function HostView({
 
   const codes = useMemo(() => parseLangs(draft.extraLangs), [draft.extraLangs]);
   const activeLang = codes.includes(editLang) ? editLang : "ES";
-  const validation = useMemo(() => validateDraft(draft), [draft]);
-  const langErr = langsError(draft.extraLangs);
+  const validation = useMemo(() => validateDraft(draft, lang), [draft, lang]);
+
+  const langErr = langsError(draft.extraLangs, lang);
 
   const flash = (text: string, error = false) => {
     setNotice({ text, error });
