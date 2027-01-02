@@ -113,6 +113,32 @@ const hostTranslations = {
       "Añade tu primera pregunta, importa un archivo TXT o carga el ejemplo para ver cómo funciona.",
     confirmClear: "¿Borrar todo el cuestionario?",
     confirmDeleteQuestion: "¿Eliminar la pregunta",
+
+    // PASO 3: AJUSTES Y LANZAMIENTO
+    step3: "Paso 3",
+    settingsLaunch: "Ajustes y lanzamiento",
+    gameMode: "Modo de juego",
+    individual: "Individual",
+    individualDescription: "Cada quien ve todo en su móvil",
+    classic: "Clásico",
+    classicDescription: "Preguntas en pantalla del organizador",
+    advance: "Avance",
+    automatic: "Automático",
+    automaticDescription: "Sigue a los 10 s",
+    manual: "Manual",
+    manualDescription: "Tú pulsas siguiente",
+    scoring: "Puntuación",
+    speed: "Rapidez",
+    speedDescription: "500–1000 pts",
+    flat: "Aciertos",
+    flatDescription: "1000 pts fijos",
+    quizTitleCheck: "Título del cuestionario",
+    minimumQuestion: "Al menos 1 pregunta",
+    completeQuestions: "Preguntas completas en ES",
+    serverConnected: "Conectado al servidor",
+    createRoom: "Crear sala",
+    roomDescription: "Al crearla recibirás un código de 6 dígitos para compartir.",
+    moreErrors: "más",
   },
 
   en: {
@@ -149,6 +175,32 @@ const hostTranslations = {
       "Add your first question, import a TXT file, or load the example to see how it works.",
     confirmClear: "Delete the entire quiz?",
     confirmDeleteQuestion: "Delete question",
+
+    // STEP 3: SETTINGS AND LAUNCH
+    step3: "Step 3",
+    settingsLaunch: "Settings and launch",
+    gameMode: "Game mode",
+    individual: "Individual",
+    individualDescription: "Everyone sees everything on their phone",
+    classic: "Classic",
+    classicDescription: "Questions appear on the host's screen",
+    advance: "Progression",
+    automatic: "Automatic",
+    automaticDescription: "Continues after 10 seconds",
+    manual: "Manual",
+    manualDescription: "You press Next",
+    scoring: "Scoring",
+    speed: "Speed",
+    speedDescription: "500–1000 pts",
+    flat: "Correct answers",
+    flatDescription: "1000 fixed pts",
+    quizTitleCheck: "Quiz title",
+    minimumQuestion: "At least 1 question",
+    completeQuestions: "Questions completed in Spanish",
+    serverConnected: "Connected to server",
+    createRoom: "Create room",
+    roomDescription: "You will receive a 6-digit code to share.",
+    moreErrors: "more",
   },
 
   nl: {
@@ -185,6 +237,32 @@ const hostTranslations = {
       "Voeg je eerste vraag toe, importeer een TXT-bestand of laad het voorbeeld om te zien hoe het werkt.",
     confirmClear: "De hele quiz verwijderen?",
     confirmDeleteQuestion: "Vraag verwijderen",
+
+    // STAP 3: INSTELLINGEN EN STARTEN
+    step3: "Stap 3",
+    settingsLaunch: "Instellingen en starten",
+    gameMode: "Spelmodus",
+    individual: "Individueel",
+    individualDescription: "Iedereen ziet alles op zijn eigen telefoon",
+    classic: "Klassiek",
+    classicDescription: "Vragen verschijnen op het scherm van de spelleider",
+    advance: "Voortgang",
+    automatic: "Automatisch",
+    automaticDescription: "Gaat na 10 seconden verder",
+    manual: "Handmatig",
+    manualDescription: "Je drukt op Volgende",
+    scoring: "Puntentelling",
+    speed: "Snelheid",
+    speedDescription: "500–1000 punten",
+    flat: "Juiste antwoorden",
+    flatDescription: "1000 vaste punten",
+    quizTitleCheck: "Titel van de quiz",
+    minimumQuestion: "Minstens 1 vraag",
+    completeQuestions: "Vragen volledig ingevuld in het Spaans",
+    serverConnected: "Verbonden met de server",
+    createRoom: "Spelruimte aanmaken",
+    roomDescription: "Je ontvangt een code van 6 cijfers om te delen.",
+    moreErrors: "meer",
   },
 };
 
@@ -304,13 +382,22 @@ export default function HostView({
   const completeCount = draft.questions.filter((q) => langStatus(q, "ES") === "complete").length;
   const totalSeconds = draft.questions.reduce((s, q) => s + q.time + 8, 0);
   const checks = [
-    { ok: !!draft.title.trim(), label: "Título del cuestionario" },
-    { ok: draft.questions.length > 0, label: "Al menos 1 pregunta" },
+    {
+      ok: !!draft.title.trim(),
+      label: ht.quizTitleCheck,
+    },
+    {
+      ok: draft.questions.length > 0,
+      label: ht.minimumQuestion,
+    },
     {
       ok: draft.questions.length > 0 && completeCount === draft.questions.length && !langErr,
-      label: "Preguntas completas en ES",
+      label: ht.completeQuestions,
     },
-    { ok: isOnline, label: "Conectado al servidor" },
+    {
+      ok: isOnline,
+      label: ht.serverConnected,
+    },
   ];
 
   return (
@@ -638,49 +725,85 @@ export default function HostView({
       {/* 3. Lanzar */}
       <aside className="space-y-4">
         <Card className="!p-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Paso 3</p>
-          <h2 className="text-xl font-extrabold tracking-tight">Ajustes y lanzamiento</h2>
+          <p className="text-xs font-bold uppercase tracking-widest text-violet-600">{ht.step3}</p>
+
+          <h2 className="text-xl font-extrabold tracking-tight">{ht.settingsLaunch}</h2>
 
           <div className="mt-4 space-y-4">
+            {/* Modo de juego */}
             <div>
               <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">
-                Modo de juego
+                {ht.gameMode}
               </span>
+
               <Segmented
                 value={mode}
                 onChange={setMode}
                 options={[
-                  { v: "individual", label: "Individual", sub: "Cada quien ve todo en su móvil" },
-                  { v: "clasico", label: "Clásico", sub: "Preguntas en pantalla del host" },
+                  {
+                    v: "individual",
+                    label: ht.individual,
+                    sub: ht.individualDescription,
+                  },
+                  {
+                    v: "clasico",
+                    label: ht.classic,
+                    sub: ht.classicDescription,
+                  },
                 ]}
               />
             </div>
+
+            {/* Avance */}
             <div>
-              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">Avance</span>
+              <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                {ht.advance}
+              </span>
+
               <Segmented
                 value={advance}
                 onChange={setAdvance}
                 options={[
-                  { v: "auto", label: "Automático", sub: "Sigue a los 10 s" },
-                  { v: "manual", label: "Manual", sub: "Tú pulsas siguiente" },
+                  {
+                    v: "auto",
+                    label: ht.automatic,
+                    sub: ht.automaticDescription,
+                  },
+                  {
+                    v: "manual",
+                    label: ht.manual,
+                    sub: ht.manualDescription,
+                  },
                 ]}
               />
             </div>
+
+            {/* Puntuación */}
             <div>
               <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">
-                Puntuación
+                {ht.scoring}
               </span>
+
               <Segmented
                 value={scoring}
                 onChange={setScoring}
                 options={[
-                  { v: "speed", label: "Rapidez", sub: "500–1000 pts" },
-                  { v: "flat", label: "Aciertos", sub: "1000 pts fijos" },
+                  {
+                    v: "speed",
+                    label: ht.speed,
+                    sub: ht.speedDescription,
+                  },
+                  {
+                    v: "flat",
+                    label: ht.flat,
+                    sub: ht.flatDescription,
+                  },
                 ]}
               />
             </div>
           </div>
 
+          {/* Comprobaciones antes de crear la sala */}
           <div className="mt-5 rounded-xl bg-slate-50 p-4">
             <ul className="space-y-2">
               {checks.map((c) => (
@@ -691,27 +814,36 @@ export default function HostView({
                     c.ok ? "text-emerald-700" : "text-slate-500",
                   )}
                 >
-                  {c.ok ? <CheckCircle2 size={17} /> : <Circle size={17} />} {c.label}
+                  {c.ok ? <CheckCircle2 size={17} /> : <Circle size={17} />}
+                  {c.label}
                 </li>
               ))}
             </ul>
+
             {draft.questions.length > 0 && (
               <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-500">
-                {draft.questions.length} preguntas · ~{Math.max(1, Math.round(totalSeconds / 60))}{" "}
-                min · {codes.join(" / ")}
+                {draft.questions.length} {ht.questions} · ~
+                {Math.max(1, Math.round(totalSeconds / 60))} min · {codes.join(" / ")}
               </p>
             )}
           </div>
 
+          {/* Errores de validación */}
           {!validation.ok && draft.questions.length > 0 && (
             <ul className="mt-3 max-h-32 space-y-1 overflow-auto rounded-xl bg-rose-50 p-3 text-xs font-medium text-rose-700">
               {validation.errors.slice(0, 6).map((e) => (
                 <li key={e}>• {e}</li>
               ))}
-              {validation.errors.length > 6 && <li>… y {validation.errors.length - 6} más</li>}
+
+              {validation.errors.length > 6 && (
+                <li>
+                  … {validation.errors.length - 6} {ht.moreErrors}
+                </li>
+              )}
             </ul>
           )}
 
+          {/* Crear sala */}
           <Btn
             variant="success"
             size="lg"
@@ -720,11 +852,10 @@ export default function HostView({
             onClick={create}
           >
             {creating ? <Loader2 className="animate-spin" /> : <Rocket size={20} />}
-            Crear sala
+            {ht.createRoom}
           </Btn>
-          <p className="mt-2 text-center text-xs text-slate-500">
-            Al crearla recibirás un código de 6 dígitos para compartir.
-          </p>
+
+          <p className="mt-2 text-center text-xs text-slate-500">{ht.roomDescription}</p>
         </Card>
       </aside>
     </div>
