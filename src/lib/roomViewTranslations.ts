@@ -1,69 +1,7 @@
-import type { UILang } from "./i18n";
+import { UI, type UILang } from "./i18n";
 
 export const roomViewTranslations = {
-  es: {
-    // SALA DE ESPERA
-    joinWithPin: "Únete con el código de sala",
-    scanOrEnter: "Escanea el QR o introduce el código para participar",
-    copyCode: "Copiar código",
-    codeCopied: "¡Copiado!",
-    copyLink: "Copiar enlace de invitación",
-    linkCopied: "¡Enlace copiado!",
-    player: "jugador",
-    players: "jugadores",
-    waitingPlayers: "Esperando a que los jugadores entren…",
-    questions: "preguntas",
-    individualMode: "Modo individual",
-    classicMode: "Modo clásico",
-    automaticAdvance: "Avance automático",
-    manualAdvance: "Avance manual",
-    speedScoring: "Puntos por rapidez",
-    correctScoring: "Puntos por aciertos",
-    startGame: "Iniciar juego",
-    minimumPlayers: "Necesitas al menos 1 jugador para empezar.",
-  },
-
-  en: {
-    // WAITING ROOM
-    joinWithPin: "Join with the game PIN",
-    scanOrEnter: "Scan the QR code or enter the PIN to join",
-    copyCode: "Copy PIN",
-    codeCopied: "Copied!",
-    copyLink: "Copy invitation link",
-    linkCopied: "Link copied!",
-    player: "player",
-    players: "players",
-    waitingPlayers: "Waiting for players to join…",
-    questions: "questions",
-    individualMode: "Individual mode",
-    classicMode: "Classic mode",
-    automaticAdvance: "Automatic progression",
-    manualAdvance: "Manual progression",
-    speedScoring: "Speed-based scoring",
-    correctScoring: "Correct-answer scoring",
-    startGame: "Start game",
-    minimumPlayers: "You need at least 1 player to start.",
-  },
-
-  nl: {
-    // WACHTKAMER
-    joinWithPin: "Doe mee met de spelcode",
-    scanOrEnter: "Scan de QR-code of voer de spelcode in om mee te doen",
-    copyCode: "Spelcode kopiëren",
-    codeCopied: "Gekopieerd!",
-    copyLink: "Uitnodigingslink kopiëren",
-    linkCopied: "Link gekopieerd!",
-    player: "speler",
-    players: "spelers",
-    waitingPlayers: "Wachten tot spelers deelnemen…",
-    questions: "vragen",
-    individualMode: "Individuele modus",
-    classicMode: "Klassieke modus",
-    automaticAdvance: "Automatisch doorgaan",
-    manualAdvance: "Handmatig doorgaan",
-    speedScoring: "Punten op basis van snelheid",
-    correctScoring: "Punten voor juiste antwoorden",
-    startGame: "Spel starten",
-    minimumPlayers: "Je hebt minstens 1 speler nodig om te starten.",
-  },
-} satisfies Record<UILang, Record<string, string>>;
+  es: UI.es.lobby,
+  en: UI.en.lobby,
+  nl: UI.nl.lobby,
+} satisfies Record<UILang, typeof UI.es.lobby>;

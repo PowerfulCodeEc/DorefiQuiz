@@ -1,4 +1,4 @@
-import type { Strings } from "../i18n";
+import type { Translations } from "../i18n";
 
 export const nl = {
   participant: "Deelnemer",
@@ -67,6 +67,28 @@ export const nl = {
       "Je vorige spelruimte bestaat niet meer. Je kunt een nieuw spel aanmaken.",
     identityError:
       "We kunnen niet bevestigen dat je de oorspronkelijke spelleider bent. Je kunt een nieuw spel aanmaken.",
-    hostName: "Spelleider",
+        hostName: "Spelleider",
   },
-} satisfies Strings;
+
+  // WACHTKAMER
+  lobby: {
+    joinWithPin: "Doe mee met de spelcode",
+    scanOrEnter: "Scan de QR-code of voer de spelcode in om mee te doen",
+    copyCode: "Spelcode kopiëren",
+    codeCopied: "Gekopieerd!",
+    copyLink: "Uitnodigingslink kopiëren",
+    linkCopied: "Link gekopieerd!",
+    player: "speler",
+    players: "spelers",
+    waitingPlayers: "Wachten tot spelers deelnemen…",
+    questions: "vragen",
+    individualMode: "Individuele modus",
+    classicMode: "Klassieke modus",
+    automaticAdvance: "Automatisch doorgaan",
+    manualAdvance: "Handmatig doorgaan",
+    speedScoring: "Punten op basis van snelheid",
+    correctScoring: "Punten voor juiste antwoorden",
+    startGame: "Spel starten",
+    minimumPlayers: "Je hebt minstens 1 speler nodig om te starten.",
+  },
+} satisfies Translations;

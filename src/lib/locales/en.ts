@@ -1,4 +1,4 @@
-import type { Strings } from "../i18n";
+import type { Translations } from "../i18n";
 
 export const en = {
   participant: "Player",
@@ -67,6 +67,28 @@ export const en = {
       "Your previous room no longer exists. You can create a new game.",
     identityError:
       "We couldn't verify that you're the original host. You can create a new game.",
-    hostName: "Host",
+        hostName: "Host",
   },
-} satisfies Strings;
+
+  // WAITING ROOM
+  lobby: {
+    joinWithPin: "Join with the game PIN",
+    scanOrEnter: "Scan the QR code or enter the PIN to join",
+    copyCode: "Copy PIN",
+    codeCopied: "Copied!",
+    copyLink: "Copy invitation link",
+    linkCopied: "Link copied!",
+    player: "player",
+    players: "players",
+    waitingPlayers: "Waiting for players to join…",
+    questions: "questions",
+    individualMode: "Individual mode",
+    classicMode: "Classic mode",
+    automaticAdvance: "Automatic progression",
+    manualAdvance: "Manual progression",
+    speedScoring: "Speed-based scoring",
+    correctScoring: "Correct-answer scoring",
+    startGame: "Start game",
+    minimumPlayers: "You need at least 1 player to start.",
+  },
+} satisfies Translations;

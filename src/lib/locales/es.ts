@@ -65,6 +65,28 @@ export const es = {
       "La sala anterior ya no existe. Puedes crear una nueva partida.",
     identityError:
       "No podemos verificar que seas el organizador original. Puedes crear una nueva partida.",
-    hostName: "Organizador",
+        hostName: "Organizador",
+  },
+
+  // SALA DE ESPERA
+  lobby: {
+    joinWithPin: "Únete con el código de sala",
+    scanOrEnter: "Escanea el QR o introduce el código para participar",
+    copyCode: "Copiar código",
+    codeCopied: "¡Copiado!",
+    copyLink: "Copiar enlace de invitación",
+    linkCopied: "¡Enlace copiado!",
+    player: "jugador",
+    players: "jugadores",
+    waitingPlayers: "Esperando a que los jugadores entren…",
+    questions: "preguntas",
+    individualMode: "Modo individual",
+    classicMode: "Modo clásico",
+    automaticAdvance: "Avance automático",
+    manualAdvance: "Avance manual",
+    speedScoring: "Puntos por rapidez",
+    correctScoring: "Puntos por aciertos",
+    startGame: "Iniciar juego",
+    minimumPlayers: "Necesitas al menos 1 jugador para empezar.",
   },
 };
