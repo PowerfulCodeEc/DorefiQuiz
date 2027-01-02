@@ -1,4 +1,5 @@
 import type { UILang } from "./lib/i18n";
+import { appTranslations } from "./lib/appTranslations";
 import clsx from "clsx";
 import {
   Gamepad2,
@@ -142,6 +143,8 @@ export default function App() {
     const saved = localStorage.getItem("tq-lang");
     return saved === "en" || saved === "nl" ? saved : "es";
   });
+
+  const at = appTranslations[appLang as UILang];
 
   const changeAppLanguage = (language: string) => {
     setAppLang(language);
@@ -324,17 +327,13 @@ export default function App() {
               sessionStorage.removeItem(SESSION_KEY);
 
               setSession(null);
-              setRecoveryMessage(
-                "Tu partida anterior ya no está disponible. Puedes participar en otra sala.",
-              );
+              setRecoveryMessage(at.playerRoomMissing);
               setRecoveryStatus("missing");
             }
           } catch {
             if (!active) return;
 
-            setRecoveryMessage(
-              "No pudimos comprobar tu partida. Revisa tu conexión e inténtalo nuevamente.",
-            );
+            setRecoveryMessage(at.recoveryError);
             setRecoveryStatus("error");
           }
         } else {
@@ -360,7 +359,7 @@ export default function App() {
           setRecovery(null);
           setRecoveryStatus("missing");
 
-          setRecoveryMessage("La sala anterior ya no existe. Puedes crear una nueva partida.");
+          setRecoveryMessage(at.hostRoomMissing);
 
           return;
         }
@@ -375,9 +374,7 @@ export default function App() {
           setRecovery(null);
           setRecoveryStatus("identity");
 
-          setRecoveryMessage(
-            "No podemos verificar que seas el organizador original. Puedes crear una nueva partida.",
-          );
+          setRecoveryMessage(at.identityError);
 
           return;
         }
@@ -385,7 +382,7 @@ export default function App() {
         const restored: Session = {
           code,
           host: true,
-          name: "Organizador",
+          name: at.hostName,
           lang: appLang,
         };
 
@@ -481,12 +478,12 @@ export default function App() {
   const tabs = [
     {
       id: "join" as const,
-      label: "Participar / Join",
+      label: at.join,
       icon: Gamepad2,
     },
     {
       id: "host" as const,
-      label: "Organizar / Host",
+      label: at.host,
       icon: PencilRuler,
     },
   ];
@@ -528,7 +525,7 @@ export default function App() {
 
           <nav
             className="order-3 flex w-full gap-1 rounded-2xl bg-slate-100 p-1 sm:order-none sm:w-auto"
-            aria-label="Navegación principal"
+            aria-label={at.navigation}
           >
             {tabs.map((tab) => (
               <button
@@ -556,17 +553,17 @@ export default function App() {
                 className="flex items-center gap-2 rounded-full bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-700 ring-1 ring-rose-200"
               >
                 <WifiOff size={14} />
-                Sin conexión · Reintentar
+                {at.offline}
               </button>
             ) : status === "connecting" ? (
               <span className="flex items-center gap-2 rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200">
                 <Loader2 size={14} className="animate-spin" />
-                Conectando…
+                {at.connecting}
               </span>
             ) : (
               <span className="flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <Wifi size={14} />
-                Conectado
+                {at.connected}
               </span>
             )}
           </div>
@@ -576,14 +573,16 @@ export default function App() {
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         {showRecovery && (
           <div className="mb-6 rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm">
-            <h2 className="text-xl font-extrabold text-violet-900">Tienes una partida pendiente</h2>
+            <h2 className="text-xl font-extrabold text-violet-900">{at.pendingGame}</h2>
 
-            <p className="mt-2 text-sm text-slate-600">Sala: {recovery.code}</p>
+            <p className="mt-2 text-sm text-slate-600">
+              {at.room}: {recovery.code}
+            </p>
 
             <p className="mt-2 text-sm text-slate-600">
               {recoveryStatus === "checking"
-                ? "Comprobando si podemos recuperar tu partida…"
-                : recoveryMessage || "Puedes continuar tu partida anterior."}
+                ? at.checkingRecovery
+                : recoveryMessage || at.previousGame}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-3">
@@ -598,7 +597,7 @@ export default function App() {
                 ) : (
                   <RotateCcw size={18} />
                 )}
-                Continuar mi partida
+                {at.continueGame}
               </button>
 
               <button
@@ -607,7 +606,7 @@ export default function App() {
                 className="flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-5 py-3 font-bold text-violet-700 transition hover:bg-violet-100"
               >
                 <Plus size={18} />
-                Crear nueva partida
+                {at.newGame}
               </button>
             </div>
           </div>
@@ -638,10 +637,11 @@ export default function App() {
         ) : (
           <>
             <div className="mb-6">
-              <h1 className="text-3xl font-black tracking-tight">Organizar / Host</h1>
+              <h1 className="text-3xl font-black tracking-tight">{at.hostTitle}</h1>
 
               <p className="mt-1 text-slate-500">
-                Edita tu cuestionario, ajusta el juego y abre la sala. Todo en un solo lugar.
+                Diseña cuestionarios interactivos, configura tu partida y transforma cada pregunta
+                en una oportunidad para aprender juntos.
               </p>
             </div>
 
@@ -675,7 +675,7 @@ export default function App() {
       </section>
 
       <footer className="px-4 pb-8 pt-2 text-center text-xs text-slate-400">
-        DorefiQuiz · Una forma divertida de aprender juntos.
+        DorefiQuiz · {at.footer}
       </footer>
     </div>
   );
