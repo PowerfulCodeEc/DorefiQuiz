@@ -89,6 +89,74 @@ export const nl = {
     speedScoring: "Punten op basis van snelheid",
     correctScoring: "Punten voor juiste antwoorden",
     startGame: "Spel starten",
-    minimumPlayers: "Je hebt minstens 1 speler nodig om te starten.",
+        minimumPlayers: "Je hebt minstens 1 speler nodig om te starten.",
+  },
+
+  // ORGANISATOR
+  host: {
+    // Stap 1
+    step1: "Stap 1",
+    prepareQuiz: "Bereid je quiz voor",
+    prepareDescription:
+      "Importeer een quiz uit een TXT-bestand of maak een nieuwe. Je wijzigingen worden automatisch opgeslagen in deze browser.",
+    importTxt: "TXT importeren",
+    loadExample: "Voorbeeld laden",
+    copyPrompt: "AI-prompt kopiëren",
+    exportTxt: "TXT exporteren",
+    quizTitle: "Titel van de quiz",
+    quizTitlePlaceholder: "Bijv. Veiligheidstraining",
+    questionTime: "Tijd per vraag",
+    seconds: "seconden",
+    quizDescription: "Beschrijving van de quiz (optioneel)",
+    quizDescriptionPlaceholder: "Waar deze quiz over gaat",
+    questionOrder: "Volgorde van de vragen",
+    original: "Origineel",
+    random: "Willekeurig",
+    additionalLanguages: "Extra talen (optioneel)",
+    languagesHint:
+      "Spaans en Engels zijn altijd inbegrepen. Bijv. NL, PT, FR",
+
+    // Stap 2
+    step2: "Stap 2",
+    questions: "Vragen",
+    clear: "Wissen",
+    addQuestion: "Vraag toevoegen",
+    addAnotherQuestion: "Nog een vraag toevoegen",
+    editingIn: "Bewerken in:",
+    noQuestions: "Nog geen vragen",
+    noQuestionsDescription:
+      "Voeg je eerste vraag toe, importeer een TXT-bestand of laad het voorbeeld om te zien hoe het werkt.",
+    confirmClear: "De hele quiz verwijderen?",
+    confirmDeleteQuestion: "Vraag verwijderen",
+
+    // Stap 3
+    step3: "Stap 3",
+    settingsLaunch: "Instellingen en starten",
+    gameMode: "Spelmodus",
+    individual: "Individueel",
+    individualDescription:
+      "Iedereen ziet alles op zijn eigen telefoon",
+    classic: "Klassiek",
+    classicDescription:
+      "Vragen verschijnen op het scherm van de spelleider",
+    advance: "Voortgang",
+    automatic: "Automatisch",
+    automaticDescription: "Gaat na 10 seconden verder",
+    manual: "Handmatig",
+    manualDescription: "Je drukt op Volgende",
+    scoring: "Puntentelling",
+    speed: "Snelheid",
+    speedDescription: "500–1000 punten",
+    flat: "Juiste antwoorden",
+    flatDescription: "1000 vaste punten",
+    quizTitleCheck: "Titel van de quiz",
+    minimumQuestion: "Minstens 1 vraag",
+    completeQuestions:
+      "Vragen volledig ingevuld in het Spaans",
+    serverConnected: "Verbonden met de server",
+    createRoom: "Spelruimte aanmaken",
+    roomDescription:
+      "Je ontvangt een code van 6 cijfers om te delen.",
+    moreErrors: "meer",
   },
 } satisfies Translations;

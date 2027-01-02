@@ -34,7 +34,7 @@ import {
 import QuestionEditor from "./QuestionEditor";
 import { Btn, Card, Field, inputCls } from "./ui";
 import { QUIZ_AI_PROMPT } from "../lib/quizPrompt";
-import type { UILang } from "../lib/i18n";
+import { UI, type UILang } from "../lib/i18n";
 
 function Segmented<T extends string>({
   value,
@@ -77,194 +77,6 @@ function Segmented<T extends string>({
     </div>
   );
 }
-
-const hostTranslations = {
-  es: {
-    // PASO 1: PREPARAR CUESTIONARIO
-    step1: "Paso 1",
-    prepareQuiz: "Prepara tu cuestionario",
-    prepareDescription:
-      "Importa un cuestionario desde un archivo TXT o crea uno nuevo. Tus cambios se guardan automáticamente en este navegador.",
-    importTxt: "Importar TXT",
-    loadExample: "Cargar ejemplo",
-    copyPrompt: "Copiar prompt para IA",
-    exportTxt: "Exportar TXT",
-    quizTitle: "Título del cuestionario",
-    quizTitlePlaceholder: "Ej. Capacitación de seguridad",
-    questionTime: "Tiempo por pregunta",
-    seconds: "segundos",
-    quizDescription: "Descripción del cuestionario (opcional)",
-    quizDescriptionPlaceholder: "De qué trata este juego",
-    questionOrder: "Orden de las preguntas",
-    original: "Original",
-    random: "Aleatorio",
-    additionalLanguages: "Idiomas adicionales (opcional)",
-    languagesHint: "Español e inglés siempre están. Ej: NL, PT, FR",
-
-    // PASO 2: PREGUNTAS
-    step2: "Paso 2",
-    questions: "Preguntas",
-    clear: "Limpiar",
-    addQuestion: "Añadir pregunta",
-    addAnotherQuestion: "Añadir otra pregunta",
-    editingIn: "Editando en:",
-    noQuestions: "Aún no hay preguntas",
-    noQuestionsDescription:
-      "Añade tu primera pregunta, importa un archivo TXT o carga el ejemplo para ver cómo funciona.",
-    confirmClear: "¿Borrar todo el cuestionario?",
-    confirmDeleteQuestion: "¿Eliminar la pregunta",
-
-    // PASO 3: AJUSTES Y LANZAMIENTO
-    step3: "Paso 3",
-    settingsLaunch: "Ajustes y lanzamiento",
-    gameMode: "Modo de juego",
-    individual: "Individual",
-    individualDescription: "Cada quien ve todo en su móvil",
-    classic: "Clásico",
-    classicDescription: "Preguntas en pantalla del organizador",
-    advance: "Avance",
-    automatic: "Automático",
-    automaticDescription: "Sigue a los 10 s",
-    manual: "Manual",
-    manualDescription: "Tú pulsas siguiente",
-    scoring: "Puntuación",
-    speed: "Rapidez",
-    speedDescription: "500–1000 pts",
-    flat: "Aciertos",
-    flatDescription: "1000 pts fijos",
-    quizTitleCheck: "Título del cuestionario",
-    minimumQuestion: "Al menos 1 pregunta",
-    completeQuestions: "Preguntas completas en ES",
-    serverConnected: "Conectado al servidor",
-    createRoom: "Crear sala",
-    roomDescription: "Al crearla recibirás un código de 6 dígitos para compartir.",
-    moreErrors: "más",
-  },
-
-  en: {
-    // STEP 1: PREPARE QUIZ
-    step1: "Step 1",
-    prepareQuiz: "Prepare your quiz",
-    prepareDescription:
-      "Import a quiz from a TXT file or create a new one. Your changes are automatically saved in this browser.",
-    importTxt: "Import TXT",
-    loadExample: "Load example",
-    copyPrompt: "Copy AI prompt",
-    exportTxt: "Export TXT",
-    quizTitle: "Quiz title",
-    quizTitlePlaceholder: "E.g. Safety training",
-    questionTime: "Time per question",
-    seconds: "seconds",
-    quizDescription: "Quiz description (optional)",
-    quizDescriptionPlaceholder: "What this quiz is about",
-    questionOrder: "Question order",
-    original: "Original",
-    random: "Random",
-    additionalLanguages: "Additional languages (optional)",
-    languagesHint: "Spanish and English are always included. E.g. NL, PT, FR",
-
-    // STEP 2: QUESTIONS
-    step2: "Step 2",
-    questions: "Questions",
-    clear: "Clear",
-    addQuestion: "Add question",
-    addAnotherQuestion: "Add another question",
-    editingIn: "Editing in:",
-    noQuestions: "No questions yet",
-    noQuestionsDescription:
-      "Add your first question, import a TXT file, or load the example to see how it works.",
-    confirmClear: "Delete the entire quiz?",
-    confirmDeleteQuestion: "Delete question",
-
-    // STEP 3: SETTINGS AND LAUNCH
-    step3: "Step 3",
-    settingsLaunch: "Settings and launch",
-    gameMode: "Game mode",
-    individual: "Individual",
-    individualDescription: "Everyone sees everything on their phone",
-    classic: "Classic",
-    classicDescription: "Questions appear on the host's screen",
-    advance: "Progression",
-    automatic: "Automatic",
-    automaticDescription: "Continues after 10 seconds",
-    manual: "Manual",
-    manualDescription: "You press Next",
-    scoring: "Scoring",
-    speed: "Speed",
-    speedDescription: "500–1000 pts",
-    flat: "Correct answers",
-    flatDescription: "1000 fixed pts",
-    quizTitleCheck: "Quiz title",
-    minimumQuestion: "At least 1 question",
-    completeQuestions: "Questions completed in Spanish",
-    serverConnected: "Connected to server",
-    createRoom: "Create room",
-    roomDescription: "You will receive a 6-digit code to share.",
-    moreErrors: "more",
-  },
-
-  nl: {
-    // STAP 1: QUIZ VOORBEREIDEN
-    step1: "Stap 1",
-    prepareQuiz: "Bereid je quiz voor",
-    prepareDescription:
-      "Importeer een quiz uit een TXT-bestand of maak een nieuwe. Je wijzigingen worden automatisch opgeslagen in deze browser.",
-    importTxt: "TXT importeren",
-    loadExample: "Voorbeeld laden",
-    copyPrompt: "AI-prompt kopiëren",
-    exportTxt: "TXT exporteren",
-    quizTitle: "Titel van de quiz",
-    quizTitlePlaceholder: "Bijv. Veiligheidstraining",
-    questionTime: "Tijd per vraag",
-    seconds: "seconden",
-    quizDescription: "Beschrijving van de quiz (optioneel)",
-    quizDescriptionPlaceholder: "Waar deze quiz over gaat",
-    questionOrder: "Volgorde van de vragen",
-    original: "Origineel",
-    random: "Willekeurig",
-    additionalLanguages: "Extra talen (optioneel)",
-    languagesHint: "Spaans en Engels zijn altijd inbegrepen. Bijv. NL, PT, FR",
-
-    // STAP 2: VRAGEN
-    step2: "Stap 2",
-    questions: "Vragen",
-    clear: "Wissen",
-    addQuestion: "Vraag toevoegen",
-    addAnotherQuestion: "Nog een vraag toevoegen",
-    editingIn: "Bewerken in:",
-    noQuestions: "Nog geen vragen",
-    noQuestionsDescription:
-      "Voeg je eerste vraag toe, importeer een TXT-bestand of laad het voorbeeld om te zien hoe het werkt.",
-    confirmClear: "De hele quiz verwijderen?",
-    confirmDeleteQuestion: "Vraag verwijderen",
-
-    // STAP 3: INSTELLINGEN EN STARTEN
-    step3: "Stap 3",
-    settingsLaunch: "Instellingen en starten",
-    gameMode: "Spelmodus",
-    individual: "Individueel",
-    individualDescription: "Iedereen ziet alles op zijn eigen telefoon",
-    classic: "Klassiek",
-    classicDescription: "Vragen verschijnen op het scherm van de spelleider",
-    advance: "Voortgang",
-    automatic: "Automatisch",
-    automaticDescription: "Gaat na 10 seconden verder",
-    manual: "Handmatig",
-    manualDescription: "Je drukt op Volgende",
-    scoring: "Puntentelling",
-    speed: "Snelheid",
-    speedDescription: "500–1000 punten",
-    flat: "Juiste antwoorden",
-    flatDescription: "1000 vaste punten",
-    quizTitleCheck: "Titel van de quiz",
-    minimumQuestion: "Minstens 1 vraag",
-    completeQuestions: "Vragen volledig ingevuld in het Spaans",
-    serverConnected: "Verbonden met de server",
-    createRoom: "Spelruimte aanmaken",
-    roomDescription: "Je ontvangt een code van 6 cijfers om te delen.",
-    moreErrors: "meer",
-  },
-};
 
 const noticeTranslations = {
   es: {
@@ -332,7 +144,7 @@ export default function HostView({
   isOnline: boolean;
   lang: UILang;
 }) {
-  const ht = hostTranslations[lang];
+  const ht = UI[lang].host;
   const nt = noticeTranslations[lang];
   const fileRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);

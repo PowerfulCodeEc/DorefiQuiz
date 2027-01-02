@@ -89,6 +89,73 @@ export const en = {
     speedScoring: "Speed-based scoring",
     correctScoring: "Correct-answer scoring",
     startGame: "Start game",
-    minimumPlayers: "You need at least 1 player to start.",
+        minimumPlayers: "You need at least 1 player to start.",
+  },
+
+  // HOST
+  host: {
+    // Step 1
+    step1: "Step 1",
+    prepareQuiz: "Prepare your quiz",
+    prepareDescription:
+      "Import a quiz from a TXT file or create a new one. Your changes are automatically saved in this browser.",
+    importTxt: "Import TXT",
+    loadExample: "Load example",
+    copyPrompt: "Copy AI prompt",
+    exportTxt: "Export TXT",
+    quizTitle: "Quiz title",
+    quizTitlePlaceholder: "E.g. Safety training",
+    questionTime: "Time per question",
+    seconds: "seconds",
+    quizDescription: "Quiz description (optional)",
+    quizDescriptionPlaceholder: "What this quiz is about",
+    questionOrder: "Question order",
+    original: "Original",
+    random: "Random",
+    additionalLanguages: "Additional languages (optional)",
+    languagesHint:
+      "Spanish and English are always included. E.g. NL, PT, FR",
+
+    // Step 2
+    step2: "Step 2",
+    questions: "Questions",
+    clear: "Clear",
+    addQuestion: "Add question",
+    addAnotherQuestion: "Add another question",
+    editingIn: "Editing in:",
+    noQuestions: "No questions yet",
+    noQuestionsDescription:
+      "Add your first question, import a TXT file, or load the example to see how it works.",
+    confirmClear: "Delete the entire quiz?",
+    confirmDeleteQuestion: "Delete question",
+
+    // Step 3
+    step3: "Step 3",
+    settingsLaunch: "Settings and launch",
+    gameMode: "Game mode",
+    individual: "Individual",
+    individualDescription:
+      "Everyone sees everything on their phone",
+    classic: "Classic",
+    classicDescription:
+      "Questions appear on the host's screen",
+    advance: "Progression",
+    automatic: "Automatic",
+    automaticDescription: "Continues after 10 seconds",
+    manual: "Manual",
+    manualDescription: "You press Next",
+    scoring: "Scoring",
+    speed: "Speed",
+    speedDescription: "500–1000 pts",
+    flat: "Correct answers",
+    flatDescription: "1000 fixed pts",
+    quizTitleCheck: "Quiz title",
+    minimumQuestion: "At least 1 question",
+    completeQuestions: "Questions completed in Spanish",
+    serverConnected: "Connected to server",
+    createRoom: "Create room",
+    roomDescription:
+      "You will receive a 6-digit code to share.",
+    moreErrors: "more",
   },
 } satisfies Translations;
