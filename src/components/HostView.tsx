@@ -78,8 +78,6 @@ function Segmented<T extends string>({
   );
 }
 
-const nt = UI[lang].notices;
-
 export default function HostView({
   backend,
   draft,
@@ -96,7 +94,7 @@ export default function HostView({
   lang: UILang;
 }) {
   const ht = UI[lang].host;
-  const nt = noticeTranslations[lang];
+  const nt = UI[lang].notices;
   const fileRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
