@@ -460,209 +460,180 @@ export default function HostView({
         </Card>
 
         {/* 2. Preguntas */}
-<Card>
-<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <p className="text-xs font-bold uppercase tracking-widest text-violet-600">
-        {ht.step2}
-      </p>
+        <Card>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">
+                {ht.step2}
+              </p>
 
-      <h2 className="text-xl font-extrabold tracking-tight">
-        {ht.questions}{" "}
-        <span className="ml-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-sm text-violet-700">
-          {draft.questions.length}
-        </span>
-      </h2>
-    </div>
+              <h2 className="text-xl font-extrabold tracking-tight">
+                {ht.questions}{" "}
+                <span className="ml-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-sm text-violet-700">
+                  {draft.questions.length}
+                </span>
+              </h2>
+            </div>
 
-    <div className="flex gap-2">
-      {draft.questions.length > 0 && (
-        <Btn
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            if (confirm(ht.confirmClear)) {
-              setDraft(emptyDraft());
-              setOpenIdx(null);
-            }
-          }}
-        >
-          <Trash2 size={16} />
-          {ht.clear}
-        </Btn>
-      )}
-
-      <Btn size="sm" onClick={addQuestion}>
-        <Plus size={16} />
-        {ht.addQuestion}
-      </Btn>
-    </div>
-  </div>
-
-  {/* Pestañas de idiomas del cuestionario */}
-  <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-slate-100 p-1.5">
-    <span className="px-2 text-xs font-semibold text-slate-500">
-      {ht.editingIn}
-    </span>
-
-    {codes.map((c) => {
-      const done = draft.questions.filter(
-        (q) => langStatus(q, c) === "complete"
-      ).length;
-
-      return (
-        <button
-          key={c}
-          type="button"
-          onClick={() => setEditLang(c)}
-          className={clsx(
-            "rounded-lg px-3 py-1.5 text-sm font-bold transition",
-            activeLang === c
-              ? "bg-white text-violet-700 shadow"
-              : "text-slate-600 hover:bg-white/60"
-          )}
-        >
-          {LANG_NAMES[c] || c}
-
-          {draft.questions.length > 0 && (
-            <span
-              className={clsx(
-                "ml-1.5 text-xs font-semibold",
-                done === draft.questions.length
-                  ? "text-emerald-600"
-                  : "text-slate-400"
+            <div className="flex gap-2">
+              {draft.questions.length > 0 && (
+                <Btn
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (confirm(ht.confirmClear)) {
+                      setDraft(emptyDraft());
+                      setOpenIdx(null);
+                    }
+                  }}
+                >
+                  <Trash2 size={16} />
+                  {ht.clear}
+                </Btn>
               )}
-            >
-              {done}/{draft.questions.length}
-            </span>
+
+              <Btn size="sm" onClick={addQuestion}>
+                <Plus size={16} />
+                {ht.addQuestion}
+              </Btn>
+            </div>
+          </div>
+
+          {/* Pestañas de idiomas del cuestionario */}
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-slate-100 p-1.5">
+            <span className="px-2 text-xs font-semibold text-slate-500">{ht.editingIn}</span>
+
+            {codes.map((c) => {
+              const done = draft.questions.filter((q) => langStatus(q, c) === "complete").length;
+
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setEditLang(c)}
+                  className={clsx(
+                    "rounded-lg px-3 py-1.5 text-sm font-bold transition",
+                    activeLang === c
+                      ? "bg-white text-violet-700 shadow"
+                      : "text-slate-600 hover:bg-white/60",
+                  )}
+                >
+                  {LANG_NAMES[c] || c}
+
+                  {draft.questions.length > 0 && (
+                    <span
+                      className={clsx(
+                        "ml-1.5 text-xs font-semibold",
+                        done === draft.questions.length ? "text-emerald-600" : "text-slate-400",
+                      )}
+                    >
+                      {done}/{draft.questions.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mensaje cuando no existen preguntas */}
+          {draft.questions.length === 0 ? (
+            <div className="rounded-2xl border-2 border-dashed border-slate-200 px-6 py-12 text-center">
+              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-violet-100 text-2xl">
+                📝
+              </div>
+
+              <p className="font-bold text-slate-800">{ht.noQuestions}</p>
+
+              <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+                {ht.noQuestionsDescription}
+              </p>
+
+              <div className="mt-5 flex justify-center gap-2">
+                <Btn onClick={addQuestion}>
+                  <Plus size={16} />
+                  {ht.addQuestion}
+                </Btn>
+
+                <Btn variant="secondary" onClick={() => loadText(EXAMPLE_TXT)}>
+                  <Sparkles size={16} />
+                  {ht.loadExample}
+                </Btn>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Lista de preguntas */}
+              {draft.questions.map((q, i) => (
+                <QuestionEditor
+                  key={i}
+                  q={q}
+                  index={i}
+                  total={draft.questions.length}
+                  lang={activeLang}
+                  codes={codes}
+                  open={openIdx === i}
+                  onToggle={() => setOpenIdx(openIdx === i ? null : i)}
+                  onChange={(nq) =>
+                    setDraft((d) => ({
+                      ...d,
+                      questions: d.questions.map((x, j) => (j === i ? nq : x)),
+                    }))
+                  }
+                  onDelete={() => {
+                    if (!confirm(`${ht.confirmDeleteQuestion} ${i + 1}?`)) {
+                      return;
+                    }
+
+                    setDraft((d) => ({
+                      ...d,
+                      questions: d.questions.filter((_, j) => j !== i),
+                    }));
+
+                    setOpenIdx(null);
+                  }}
+                  onDuplicate={() => {
+                    setDraft((d) => ({
+                      ...d,
+                      questions: [
+                        ...d.questions.slice(0, i + 1),
+                        JSON.parse(JSON.stringify(q)),
+                        ...d.questions.slice(i + 1),
+                      ],
+                    }));
+
+                    setOpenIdx(i + 1);
+                  }}
+                  onMove={(dir) => {
+                    setDraft((d) => {
+                      const arr = [...d.questions];
+
+                      [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+
+                      return {
+                        ...d,
+                        questions: arr,
+                      };
+                    });
+
+                    setOpenIdx(i + dir);
+                  }}
+                />
+              ))}
+
+              <div id="q-list-end" />
+
+              {/* Botón para añadir otra pregunta */}
+              <button
+                type="button"
+                onClick={addQuestion}
+                className="w-full rounded-2xl border-2 border-dashed border-slate-200 py-3.5 text-sm font-bold text-slate-500 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+              >
+                + {ht.addAnotherQuestion}
+              </button>
+            </div>
           )}
-        </button>
-      );
-    })}
-  </div>
-
-  {/* Mensaje cuando no existen preguntas */}
-  {draft.questions.length === 0 ? (
-    <div className="rounded-2xl border-2 border-dashed border-slate-200 px-6 py-12 text-center">
-      <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-violet-100 text-2xl">
-        📝
+        </Card>
       </div>
-
-      <p className="font-bold text-slate-800">
-        {ht.noQuestions}
-      </p>
-
-      <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
-        {ht.noQuestionsDescription}
-      </p>
-
-      <div className="mt-5 flex justify-center gap-2">
-        <Btn onClick={addQuestion}>
-          <Plus size={16} />
-          {ht.addQuestion}
-        </Btn>
-
-        <Btn
-          variant="secondary"
-          onClick={() => loadText(EXAMPLE_TXT)}
-        >
-          <Sparkles size={16} />
-          {ht.loadExample}
-        </Btn>
-      </div>
-    </div>
-  ) : (
-    <div className="space-y-3">
-
-      {/* Lista de preguntas */}
-      {draft.questions.map((q, i) => (
-        <QuestionEditor
-          key={i}
-          q={q}
-          index={i}
-          total={draft.questions.length}
-          lang={activeLang}
-          codes={codes}
-          open={openIdx === i}
-
-          onToggle={() =>
-            setOpenIdx(openIdx === i ? null : i)
-          }
-
-          onChange={(nq) =>
-            setDraft((d) => ({
-              ...d,
-              questions: d.questions.map((x, j) =>
-                j === i ? nq : x
-              ),
-            }))
-          }
-
-          onDelete={() => {
-            if (
-              !confirm(
-                `${ht.confirmDeleteQuestion} ${i + 1}?`
-              )
-            ) {
-              return;
-            }
-
-            setDraft((d) => ({
-              ...d,
-              questions: d.questions.filter(
-                (_, j) => j !== i
-              ),
-            }));
-
-            setOpenIdx(null);
-          }}
-
-          onDuplicate={() => {
-            setDraft((d) => ({
-              ...d,
-              questions: [
-                ...d.questions.slice(0, i + 1),
-                JSON.parse(JSON.stringify(q)),
-                ...d.questions.slice(i + 1),
-              ],
-            }));
-
-            setOpenIdx(i + 1);
-          }}
-
-          onMove={(dir) => {
-            setDraft((d) => {
-              const arr = [...d.questions];
-
-              [arr[i], arr[i + dir]] = [
-                arr[i + dir],
-                arr[i],
-              ];
-
-              return {
-                ...d,
-                questions: arr,
-              };
-            });
-
-            setOpenIdx(i + dir);
-          }}
-        />
-      ))}
-
-      <div id="q-list-end" />
-
-      {/* Botón para añadir otra pregunta */}
-      <button
-        type="button"
-        onClick={addQuestion}
-        className="w-full rounded-2xl border-2 border-dashed border-slate-200 py-3.5 text-sm font-bold text-slate-500 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
-      >
-        + {ht.addAnotherQuestion}
-      </button>
-    </div>
-  )}
-</Card>
 
       {/* 3. Lanzar */}
       <aside className="space-y-4">
