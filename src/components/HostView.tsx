@@ -266,6 +266,57 @@ const hostTranslations = {
   },
 };
 
+const noticeTranslations = {
+  es: {
+    questionsLoaded: (count: number) => `${count} preguntas cargadas.`,
+
+    invalidFile: "Selecciona un archivo .txt de hasta 1 MB.",
+
+    promptCopied: "Prompt copiado correctamente.",
+
+    promptError: "No se pudo copiar el prompt.",
+
+    txtExported: "TXT exportado correctamente.",
+
+    connectionError: "No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.",
+
+    roomCodeError: "No se pudo generar un código de sala. Inténtalo de nuevo.",
+  },
+
+  en: {
+    questionsLoaded: (count: number) => `${count} questions loaded.`,
+
+    invalidFile: "Select a .txt file up to 1 MB.",
+
+    promptCopied: "AI prompt copied successfully.",
+
+    promptError: "Could not copy the AI prompt.",
+
+    txtExported: "TXT file exported successfully.",
+
+    connectionError: "No connection to Firebase. Check your internet connection and try again.",
+
+    roomCodeError: "Could not generate a room code. Please try again.",
+  },
+
+  nl: {
+    questionsLoaded: (count: number) => `${count} vragen geladen.`,
+
+    invalidFile: "Selecteer een .txt-bestand van maximaal 1 MB.",
+
+    promptCopied: "AI-prompt succesvol gekopieerd.",
+
+    promptError: "Kan de AI-prompt niet kopiëren.",
+
+    txtExported: "TXT-bestand succesvol geëxporteerd.",
+
+    connectionError:
+      "Geen verbinding met Firebase. Controleer je internetverbinding en probeer het opnieuw.",
+
+    roomCodeError: "Kan geen spelcode genereren. Probeer het opnieuw.",
+  },
+};
+
 export default function HostView({
   backend,
   draft,
@@ -282,6 +333,7 @@ export default function HostView({
   lang: UILang;
 }) {
   const ht = hostTranslations[lang];
+  const nt = noticeTranslations[lang];
   const fileRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
@@ -306,9 +358,11 @@ export default function HostView({
   function loadText(text: string) {
     try {
       const d = parseTxt(text);
+
       setDraft(d);
       setOpenIdx(0);
-      flash(`${d.questions.length} preguntas cargadas.`);
+
+      flash(nt.questionsLoaded(d.questions.length));
     } catch (e) {
       flash(e instanceof Error ? e.message : String(e), true);
     }
@@ -316,8 +370,11 @@ export default function HostView({
 
   async function onFile(f?: File) {
     if (!f) return;
-    if (!f.name.toLowerCase().endsWith(".txt") || f.size > 1024 * 1024)
-      return flash("Selecciona un archivo .txt de hasta 1 MB.", true);
+
+    if (!f.name.toLowerCase().endsWith(".txt") || f.size > 1024 * 1024) {
+      return flash(nt.invalidFile, true);
+    }
+
     loadText(await f.text());
   }
 
@@ -339,10 +396,7 @@ export default function HostView({
   async function create() {
     music.unlock();
     if (!backend || !isOnline) {
-      return flash(
-        "No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.",
-        true,
-      );
+      return flash(nt.connectionError, true);
     }
     if (!validation.ok || !validation.data) return;
     setCreating(true);
@@ -371,7 +425,7 @@ export default function HostView({
           return;
         }
       }
-      throw new Error("No se pudo generar un código de sala. Inténtalo de nuevo.");
+      throw new Error(nt.roomCodeError);
     } catch (e) {
       flash(e instanceof Error ? e.message : String(e), true);
     } finally {
@@ -444,9 +498,9 @@ export default function HostView({
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(QUIZ_AI_PROMPT);
-                    flash("Prompt copiado correctamente.");
+                    flash(nt.promptCopied);
                   } catch {
-                    flash("No se pudo copiar el prompt.", true);
+                    flash(nt.promptError, true);
                   }
                 }}
               >
@@ -464,7 +518,7 @@ export default function HostView({
                     "dorefiquiz-cuestionario.txt",
                     "text/plain;charset=utf-8",
                   );
-                  flash("TXT exportado.");
+                  flash(nt.txtExported);
                 }}
               >
                 <Download size={16} />
