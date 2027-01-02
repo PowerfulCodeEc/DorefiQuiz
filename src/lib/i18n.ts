@@ -4,9 +4,13 @@ import { nl } from "./locales/nl";
 
 export type UILang = "es" | "en" | "nl";
 
-export type Strings = typeof es;
+// Traducciones generales utilizadas por los componentes.
+export type Strings = Omit<typeof es, "app">;
 
-export const UI: Record<UILang, Strings> = {
+// Estructura completa de las traducciones.
+export type Translations = typeof es;
+
+export const UI: Record<UILang, Translations> = {
   es,
   en,
   nl,
@@ -15,13 +19,14 @@ export const UI: Record<UILang, Strings> = {
 export function strings(lang: string): Strings {
   const normalized = lang.toLowerCase();
 
-  if (
-    normalized === "es" ||
-    normalized === "en" ||
-    normalized === "nl"
-  ) {
-    return UI[normalized];
-  }
+  const selected =
+    normalized === "en"
+      ? UI.en
+      : normalized === "nl"
+        ? UI.nl
+        : UI.es;
 
-  return UI.es;
+  const { app: _app, ...general } = selected;
+
+  return general;
 }
