@@ -7,7 +7,7 @@ export type UILang = "es" | "en" | "nl";
 // Traducciones generales utilizadas por los componentes.
 export type Strings = Omit<
   typeof es,
-  "app" | "lobby" | "host"
+  "app" | "lobby" | "host" | "notices"
 >;
 
 // Estructura completa de las traducciones.
@@ -35,6 +35,7 @@ export function strings(lang: string): Strings {
   app: _app,
   lobby: _lobby,
   host: _host,
+  notices: _notices,
   ...general
 } = selected;
 

@@ -151,6 +151,26 @@ export const es = {
     createRoom: "Crear sala",
     roomDescription:
       "Al crearla recibirás un código de 6 dígitos para compartir.",
-    moreErrors: "más",
+        moreErrors: "más",
+  },
+
+  // NOTIFICACIONES DEL ORGANIZADOR
+  notices: {
+    questionsLoaded: (count: number) =>
+      `${count} preguntas cargadas.`,
+
+    invalidFile: "Selecciona un archivo .txt de hasta 1 MB.",
+
+    promptCopied: "Prompt copiado correctamente.",
+
+    promptError: "No se pudo copiar el prompt.",
+
+    txtExported: "TXT exportado correctamente.",
+
+    connectionError:
+      "No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.",
+
+    roomCodeError:
+      "No se pudo generar un código de sala. Inténtalo de nuevo.",
   },
 };

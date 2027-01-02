@@ -156,6 +156,26 @@ export const en = {
     createRoom: "Create room",
     roomDescription:
       "You will receive a 6-digit code to share.",
-    moreErrors: "more",
+        moreErrors: "more",
+  },
+
+  // HOST NOTIFICATIONS
+  notices: {
+    questionsLoaded: (count: number) =>
+      `${count} questions loaded.`,
+
+    invalidFile: "Select a .txt file up to 1 MB.",
+
+    promptCopied: "AI prompt copied successfully.",
+
+    promptError: "Could not copy the AI prompt.",
+
+    txtExported: "TXT file exported successfully.",
+
+    connectionError:
+      "No connection to Firebase. Check your internet connection and try again.",
+
+    roomCodeError:
+      "Could not generate a room code. Please try again.",
   },
 } satisfies Translations;

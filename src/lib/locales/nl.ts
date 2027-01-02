@@ -157,6 +157,27 @@ export const nl = {
     createRoom: "Spelruimte aanmaken",
     roomDescription:
       "Je ontvangt een code van 6 cijfers om te delen.",
-    moreErrors: "meer",
+        moreErrors: "meer",
+  },
+
+  // MELDINGEN VOOR DE SPELLEIDER
+  notices: {
+    questionsLoaded: (count: number) =>
+      `${count} vragen geladen.`,
+
+    invalidFile:
+      "Selecteer een .txt-bestand van maximaal 1 MB.",
+
+    promptCopied: "AI-prompt succesvol gekopieerd.",
+
+    promptError: "Kan de AI-prompt niet kopiëren.",
+
+    txtExported: "TXT-bestand succesvol geëxporteerd.",
+
+    connectionError:
+      "Geen verbinding met Firebase. Controleer je internetverbinding en probeer het opnieuw.",
+
+    roomCodeError:
+      "Kan geen spelcode genereren. Probeer het opnieuw.",
   },
 } satisfies Translations;

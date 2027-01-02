@@ -78,56 +78,7 @@ function Segmented<T extends string>({
   );
 }
 
-const noticeTranslations = {
-  es: {
-    questionsLoaded: (count: number) => `${count} preguntas cargadas.`,
-
-    invalidFile: "Selecciona un archivo .txt de hasta 1 MB.",
-
-    promptCopied: "Prompt copiado correctamente.",
-
-    promptError: "No se pudo copiar el prompt.",
-
-    txtExported: "TXT exportado correctamente.",
-
-    connectionError: "No hay conexión con Firebase. Comprueba tu internet e inténtalo nuevamente.",
-
-    roomCodeError: "No se pudo generar un código de sala. Inténtalo de nuevo.",
-  },
-
-  en: {
-    questionsLoaded: (count: number) => `${count} questions loaded.`,
-
-    invalidFile: "Select a .txt file up to 1 MB.",
-
-    promptCopied: "AI prompt copied successfully.",
-
-    promptError: "Could not copy the AI prompt.",
-
-    txtExported: "TXT file exported successfully.",
-
-    connectionError: "No connection to Firebase. Check your internet connection and try again.",
-
-    roomCodeError: "Could not generate a room code. Please try again.",
-  },
-
-  nl: {
-    questionsLoaded: (count: number) => `${count} vragen geladen.`,
-
-    invalidFile: "Selecteer een .txt-bestand van maximaal 1 MB.",
-
-    promptCopied: "AI-prompt succesvol gekopieerd.",
-
-    promptError: "Kan de AI-prompt niet kopiëren.",
-
-    txtExported: "TXT-bestand succesvol geëxporteerd.",
-
-    connectionError:
-      "Geen verbinding met Firebase. Controleer je internetverbinding en probeer het opnieuw.",
-
-    roomCodeError: "Kan geen spelcode genereren. Probeer het opnieuw.",
-  },
-};
+const nt = UI[lang].notices;
 
 export default function HostView({
   backend,
