@@ -1,111 +1,27 @@
-export type UILang = "es" | "en" | "nl";
-type StringKey =
-  | "participant" | "pin" | "name" | "join" | "language" | "rank" | "leave" | "waiting" | "waitingSub" | "look"
-  | "sent" | "sentSub" | "finished" | "correct" | "time" | "question" | "of" | "players" | "youAre" | "ready"
-  | "go" | "right" | "wrong" | "noAnswer" | "points" | "yourRank" | "music" | "answered" | "pinShare" | "podium";
+import { es } from "./locales/es";
+import { en } from "./locales/en";
+import { nl } from "./locales/nl";
 
-export const UI: Record<UILang, Record<StringKey, string>> = {
-  es: {
-    participant: "Participante",
-    pin: "Código de sala",
-    name: "Tu nombre",
-    join: "Entrar a la sala",
-    language: "Idioma de mi pantalla",
-    rank: "Clasificación",
-    leave: "Salir de la sala",
-    waiting: "Esperando al organizador…",
-    waitingSub: "El juego comenzará en cuanto el organizador pulse iniciar.",
-    look: "Mira la pantalla del organizador",
-    sent: "¡Respuesta enviada!",
-    sentSub: "Esperando al resto de jugadores…",
-    finished: "¡Partida finalizada!",
-    correct: "Respuesta correcta",
-    time: "Tiempo",
-    question: "Pregunta",
-    of: "de",
-    players: "jugadores",
-    youAre: "Estás dentro",
-    ready: "Prepárate",
-    go: "¡YA!",
-    right: "¡Correcto!",
-    wrong: "Incorrecto",
-    noAnswer: "Sin respuesta",
-    points: "pts",
-    yourRank: "Tu posición",
-    music: "Música",
-    answered: "han respondido",
-    pinShare: "Código de sala",
-    podium: "Podio final",
-  },
-  en: {
-    participant: "Player",
-    pin: "Game PIN",
-    name: "Your name",
-    join: "Join game",
-    language: "Display language",
-    rank: "Leaderboard",
-    leave: "Leave game",
-    waiting: "Waiting for the host…",
-    waitingSub: "The game starts as soon as the host hits start.",
-    look: "Look at the host screen",
-    sent: "Answer submitted!",
-    sentSub: "Waiting for the other players…",
-    finished: "Game over!",
-    correct: "Correct answer",
-    time: "Time",
-    question: "Question",
-    of: "of",
-    players: "players",
-    youAre: "You're in",
-    ready: "Get ready",
-    go: "GO!",
-    right: "Correct!",
-    wrong: "Wrong",
-    noAnswer: "No answer",
-    points: "pts",
-    yourRank: "Your rank",
-    music: "Music",
-    answered: "answered",
-    pinShare: "Game PIN",
-    podium: "Final podium",
-  },
-  nl: {
-    participant: "Deelnemer",
-    pin: "Spelcode",
-    name: "Je naam",
-    join: "Deelnemen",
-    language: "Weergavetaal",
-    rank: "Ranglijst",
-    leave: "Spel verlaten",
-    waiting: "Wachten op de spelleider…",
-    waitingSub: "Het spel start zodra de spelleider op start drukt.",
-    look: "Kijk naar het scherm van de spelleider",
-    sent: "Antwoord verzonden!",
-    sentSub: "Wachten op de andere spelers…",
-    finished: "Spel afgelopen!",
-    correct: "Juiste antwoord",
-    time: "Tijd",
-    question: "Vraag",
-    of: "van",
-    players: "spelers",
-    youAre: "Je bent binnen",
-    ready: "Maak je klaar",
-    go: "START!",
-    right: "Goed!",
-    wrong: "Fout",
-    noAnswer: "Geen antwoord",
-    points: "pnt",
-    yourRank: "Jouw positie",
-    music: "Muziek",
-    answered: "hebben geantwoord",
-    pinShare: "Spelcode",
-    podium: "Eindpodium",
-  },
+export type UILang = "es" | "en" | "nl";
+
+export type Strings = typeof es;
+
+export const UI: Record<UILang, Strings> = {
+  es,
+  en,
+  nl,
 };
 
-export type Strings = Record<StringKey, string>;
-
 export function strings(lang: string): Strings {
-  const l = lang.toLowerCase();
-  return (UI as Record<string, Strings>)[l] ?? UI.es;
+  const normalized = lang.toLowerCase();
+
+  if (
+    normalized === "es" ||
+    normalized === "en" ||
+    normalized === "nl"
+  ) {
+    return UI[normalized];
+  }
+
+  return UI.es;
 }
