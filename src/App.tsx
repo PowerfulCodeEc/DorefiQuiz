@@ -639,10 +639,7 @@ export default function App() {
             <div className="mb-6">
               <h1 className="text-3xl font-black tracking-tight">{at.hostTitle}</h1>
 
-              <p className="mt-1 text-slate-500">
-                Diseña cuestionarios interactivos, configura tu partida y transforma cada pregunta
-                en una oportunidad para aprender juntos.
-              </p>
+              <p className="mt-1 text-slate-500">{at.hostDescription}</p>
             </div>
 
             <HostView
