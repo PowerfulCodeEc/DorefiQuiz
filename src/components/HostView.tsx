@@ -658,6 +658,7 @@ export default function HostView({
                   total={draft.questions.length}
                   lang={activeLang}
                   codes={codes}
+                  uiLang={lang}
                   open={openIdx === i}
                   onToggle={() => setOpenIdx(openIdx === i ? null : i)}
                   onChange={(nq) =>
